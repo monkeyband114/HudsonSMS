@@ -74,40 +74,40 @@ function SchoolStamp() {
       width="96"
       height="96"
       xmlns="http://www.w3.org/2000/svg"
-      aria-label="First Step Unique Schools Stamp"
+      aria-label="Hudson Group of Schools Stamp"
     >
-      {/* Outer ring */}
-      <circle cx="80" cy="80" r="76" fill="none" stroke="#1e3a8a" strokeWidth="3" />
+      {/* Outer ring - Cyan */}
+      <circle cx="80" cy="80" r="76" fill="none" stroke="#0F2B4D" strokeWidth="3" />
       {/* Inner ring */}
-      <circle cx="80" cy="80" r="64" fill="none" stroke="#1e3a8a" strokeWidth="1.5" />
+      <circle cx="80" cy="80" r="64" fill="none" stroke="#0F2B4D" strokeWidth="1.5" />
       {/* Dashed middle ring */}
-      <circle cx="80" cy="80" r="70" fill="none" stroke="#1e3a8a" strokeWidth="1" strokeDasharray="4 3" />
+      <circle cx="80" cy="80" r="70" fill="none" stroke="#0F2B4D" strokeWidth="1" strokeDasharray="4 3" />
 
-      {/* Curved top text: FIRST STEP UNIQUE SCHOOLS */}
+      {/* Curved top text: HUDSON GROUP OF SCHOOLS */}
       <defs>
         <path id="topArc" d="M 14,80 A 66,66 0 0,1 146,80" />
         <path id="bottomArc" d="M 18,90 A 62,62 0 0,0 142,90" />
       </defs>
-      <text fontSize="10" fontWeight="bold" fill="#1e3a8a" letterSpacing="1.5">
-        <textPath href="#topArc" startOffset="10%">FIRST STEP UNIQUE SCHOOLS</textPath>
+      <text fontSize="10" fontWeight="bold" fill="#0F2B4D" letterSpacing="1.5">
+        <textPath href="#topArc" startOffset="8%">HUDSON GROUP OF SCHOOLS</textPath>
       </text>
 
       {/* Curved bottom text */}
-      <text fontSize="8.5" fill="#1e3a8a" letterSpacing="1">
-        <textPath href="#bottomArc" startOffset="18%">OREROKPE • DELTA STATE</textPath>
+      <text fontSize="8.5" fill="#E85D54" letterSpacing="1">
+        <textPath href="#bottomArc" startOffset="12%">HARD WORK IS THE SECRET OF SUCCESS</textPath>
       </text>
 
-      {/* FSUS emblem in centre */}
-      <text x="80" y="72" textAnchor="middle" fontSize="20" fontWeight="900" fill="#1e3a8a" letterSpacing="1">FSUS</text>
-      <text x="80" y="86" textAnchor="middle" fontSize="7" fill="#1e3a8a" letterSpacing="0.5">HARD WORK IS THE SECRET</text>
-      <text x="80" y="95" textAnchor="middle" fontSize="7" fill="#1e3a8a" letterSpacing="0.5">OF SUCCESS</text>
+      {/* HGS emblem in centre */}
+      <text x="80" y="72" textAnchor="middle" fontSize="20" fontWeight="900" fill="#0F2B4D" letterSpacing="1">HGS</text>
+      <text x="80" y="86" textAnchor="middle" fontSize="8" fill="#0F2B4D" letterSpacing="0.5">Excellence</text>
+      <text x="80" y="95" textAnchor="middle" fontSize="8" fill="#0F2B4D" letterSpacing="0.5">Through Learning</text>
 
-      {/* Star decorations */}
+      {/* Star decorations in red */}
       {[0, 60, 120, 180, 240, 300].map((deg, i) => {
         const rad = (deg * Math.PI) / 180
         const x   = 80 + 68 * Math.cos(rad)
         const y   = 80 + 68 * Math.sin(rad)
-        return <circle key={i} cx={x} cy={y} r="2" fill="#1e3a8a" />
+        return <circle key={i} cx={x} cy={y} r="2" fill="#E85D54" />
       })}
     </svg>
   )
@@ -150,16 +150,16 @@ export default function PrintableReportCard({ data }: { data: PrintReportData })
         <div className="prc-school-row">
           <div className="prc-logo-wrap">
             <Image
-              src="/images/schllogo.jpeg"
-              alt="First Step Unique Schools Logo"
+              src="/images/hudson-logo.png"
+              alt="Hudson Group of Schools Logo"
               width={72}
               height={72}
               className="prc-logo"
             />
           </div>
           <div className="prc-school-info">
-            <h1 className="prc-school-name">First Step Nursery / Primary School</h1>
-            <p className="prc-school-address">No. 21 Chief Eyimofe Street, Orerokpe, Delta State</p>
+            <h1 className="prc-school-name">Hudson Group of Schools</h1>
+            <p className="prc-school-address">Building Excellence Through Education</p>
             <p className="prc-school-motto">Motto: Hard Work is the Secret of Success</p>
             <p className="prc-card-title">ACADEMIC PROGRESS REPORT CARD</p>
           </div>
@@ -324,12 +324,10 @@ export default function PrintableReportCard({ data }: { data: PrintReportData })
               <p className="prc-remark-text">{data.teacherRemark}</p>
             </div>
           )}
-          {data.headTeacherRemark && (
-            <div className="prc-remark-col">
-              <p className="prc-remark-label">Head Teacher&apos;s Remark</p>
-              <p className="prc-remark-text">{data.headTeacherRemark}</p>
-            </div>
-          )}
+        <div className="prc-remark-col">
+          <p className="prc-remark-label">Head Teacher&apos;s Remark</p>
+          <p className="prc-remark-text">{data.headTeacherRemark}</p>
+        </div>
         </div>
       )}
 
@@ -350,7 +348,7 @@ export default function PrintableReportCard({ data }: { data: PrintReportData })
         <div className="prc-sig-block">
           <div className="prc-sig-line" />
           <p className="prc-sig-name">Head Teacher&apos;s Signature</p>
-          <p className="prc-sig-sub">First Step Unique Schools</p>
+          <p className="prc-sig-sub">Hudson Group of Schools</p>
         </div>
 
         {/* School stamp */}
@@ -371,21 +369,21 @@ export default function PrintableReportCard({ data }: { data: PrintReportData })
         }
 
         /* Header */
-        .prc-header { border-bottom: 2px solid #1e3a8a; padding: 16px 20px 12px; }
+        .prc-header { border-bottom: 2px solid #0F2B4D; padding: 16px 20px 12px; }
         .prc-school-row { display: flex; align-items: flex-start; gap: 14px; }
         .prc-logo-wrap { flex-shrink: 0; }
-        .prc-logo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid #1e3a8a; }
+        .prc-logo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid #0F2B4D; }
         .prc-school-info { flex: 1; }
-        .prc-school-name { font-size: 15px; font-weight: 900; text-transform: uppercase; color: #1e3a8a; letter-spacing: 0.5px; line-height: 1.2; }
+        .prc-school-name { font-size: 15px; font-weight: 900; text-transform: uppercase; color: #0F2B4D; letter-spacing: 0.5px; line-height: 1.2; }
         .prc-school-address { font-size: 11px; color: #4a5568; margin-top: 2px; }
         .prc-school-motto { font-size: 10px; color: #718096; font-style: italic; margin-top: 1px; }
-        .prc-card-title { font-size: 11px; font-weight: 700; color: #1e3a8a; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; border-top: 1px solid #bfdbfe; padding-top: 4px; }
+        .prc-card-title { font-size: 11px; font-weight: 700; color: #0F2B4D; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; border-top: 1px solid #A8D9D9; padding-top: 4px; }
         .prc-sig-right { text-align: right; }
         .prc-sig-img { height: 48px; object-fit: contain; opacity: 0.8; }
         .prc-sig-caption { font-size: 9px; color: #718096; margin-top: 2px; }
 
         /* Info strip */
-        .prc-info-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 16px; margin-top: 12px; border-top: 1px solid #bfdbfe; padding-top: 10px; }
+        .prc-info-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 16px; margin-top: 12px; border-top: 1px solid #A8D9D9; padding-top: 10px; }
         .prc-info-cell { display: flex; flex-direction: column; }
         .prc-info-wide { grid-column: span 2; }
         .prc-info-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #718096; }
@@ -394,12 +392,12 @@ export default function PrintableReportCard({ data }: { data: PrintReportData })
         /* Sections */
         .prc-section { padding: 12px 20px; }
         .prc-section-border { border-top: 1px solid #e2e8f0; }
-        .prc-section-title { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; color: #1e3a8a; margin-bottom: 8px; border-bottom: 1.5px solid #bfdbfe; padding-bottom: 4px; }
+        .prc-section-title { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; color: #0F2B4D; margin-bottom: 8px; border-bottom: 1.5px solid #A8D9D9; padding-bottom: 4px; }
 
         /* Table */
         .prc-table { width: 100%; border-collapse: collapse; }
-        .prc-thead-row { background: #1e3a8a; color: #fff; }
-        .prc-th { padding: 6px 10px; font-size: 10px; font-weight: 700; text-align: center; border: 1px solid #1e3a8a; }
+        .prc-thead-row { background: #0F2B4D; color: #fff; }
+        .prc-th { padding: 6px 10px; font-size: 10px; font-weight: 700; text-align: center; border: 1px solid #0F2B4D; }
         .prc-th-left { text-align: left; }
         .prc-td { padding: 5px 10px; font-size: 12px; border: 1px solid #e2e8f0; }
         .prc-td-center { text-align: center; }
@@ -417,9 +415,9 @@ export default function PrintableReportCard({ data }: { data: PrintReportData })
 
         /* Summary */
         .prc-summary { display: flex; gap: 12px; margin-top: 10px; }
-        .prc-summary-cell { flex: 1; border: 1px solid #bfdbfe; background: #eff6ff; border-radius: 6px; padding: 8px 12px; text-align: center; }
+        .prc-summary-cell { flex: 1; border: 1px solid #A8D9D9; background: #E8F5F5; border-radius: 6px; padding: 8px 12px; text-align: center; }
         .prc-summary-label { display: block; font-size: 9px; text-transform: uppercase; letter-spacing: 0.8px; color: #64748b; }
-        .prc-summary-value { display: block; font-size: 15px; font-weight: 800; color: #1e3a8a; margin-top: 2px; }
+        .prc-summary-value { display: block; font-size: 15px; font-weight: 800; color: #0F2B4D; margin-top: 2px; }
 
         /* Key */
         .prc-key { margin-top: 8px; font-size: 10px; color: #64748b; }
@@ -433,21 +431,21 @@ export default function PrintableReportCard({ data }: { data: PrintReportData })
         .prc-trait-name { font-size: 12px; font-weight: 500; }
         .prc-trait-dots { display: flex; gap: 4px; }
         .prc-trait-dot { width: 22px; height: 22px; border-radius: 4px; font-size: 10px; font-weight: 700; border: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: center; }
-        .prc-dot-filled { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+        .prc-dot-filled { background: #0F2B4D; color: #fff; border-color: #0F2B4D; }
         .prc-dot-empty  { background: #f8fafc; color: #94a3b8; }
 
         /* Remarks */
         .prc-remarks { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .prc-remark-col {}
-        .prc-remark-label { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #1e3a8a; margin-bottom: 4px; }
-        .prc-remark-text { font-size: 12px; font-style: italic; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 5px; padding: 8px 10px; min-height: 52px; color: #1a202c; }
+        .prc-remark-label { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #0F2B4D; margin-bottom: 4px; }
+        .prc-remark-text { font-size: 12px; font-style: italic; background: #E8F5F5; border: 1px solid #A8D9D9; border-radius: 5px; padding: 8px 10px; min-height: 52px; color: #1a202c; }
 
         /* Footer */
-        .prc-footer { border-top: 2px solid #1e3a8a; padding: 12px 20px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; background: #eff6ff; }
+        .prc-footer { border-top: 2px solid #0F2B4D; padding: 12px 20px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; background: #E8F5F5; }
         .prc-sig-block { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-        .prc-sig-line { width: 120px; border-bottom: 1.5px dashed #1e3a8a; height: 36px; }
+        .prc-sig-line { width: 120px; border-bottom: 1.5px dashed #0F2B4D; height: 36px; }
         .prc-sig-footer-img { height: 36px; object-fit: contain; }
-        .prc-sig-name { font-size: 10px; font-weight: 700; color: #1e3a8a; text-align: center; margin-top: 2px; }
+        .prc-sig-name { font-size: 10px; font-weight: 700; color: #0F2B4D; text-align: center; margin-top: 2px; }
         .prc-sig-sub  { font-size: 9px; color: #64748b; text-align: center; }
         .prc-stamp-block { display: flex; flex-direction: column; align-items: center; }
         .prc-stamp-caption { font-size: 9px; color: #64748b; margin-top: 2px; }
@@ -479,12 +477,12 @@ export default function PrintableReportCard({ data }: { data: PrintReportData })
           .prc-remark-text { padding: 5px 8px; min-height: 36px; font-size: 11px; }
           .prc-footer      { padding: 8px 14px; }
           .prc-sig-line    { height: 28px; }
-          .prc-thead-row   { background: #1e3a8a !important; color: #fff !important; }
-          .prc-tr-alt      { background: #eff6ff !important; }
-          .prc-summary-cell { background: #eff6ff !important; }
-          .prc-remark-text  { background: #eff6ff !important; }
-          .prc-footer       { background: #eff6ff !important; }
-          .prc-dot-filled   { background: #1e3a8a !important; color: #fff !important; }
+          .prc-thead-row   { background: #0F2B4D !important; color: #fff !important; }
+          .prc-tr-alt      { background: #E8F5F5 !important; }
+          .prc-summary-cell { background: #E8F5F5 !important; }
+          .prc-remark-text  { background: #E8F5F5 !important; }
+          .prc-footer       { background: #E8F5F5 !important; }
+          .prc-dot-filled   { background: #0F2B4D !important; color: #fff !important; }
           .grade-distinction { background: #dcfce7 !important; color: #166534 !important; }
           .grade-credit      { background: #dbeafe !important; color: #1e40af !important; }
           .grade-merit       { background: #fef9c3 !important; color: #92400e !important; }

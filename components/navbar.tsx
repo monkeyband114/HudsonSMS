@@ -16,15 +16,15 @@ export function Navbar() {
           {/* Left side - Logo and School Name */}
           <Link href="/" className="flex items-center gap-3">
             <Image
-              src="/images/schllogo.jpeg"
-              alt="First Step Nursery and Primary Schools Logo"
+              src="/images/hudson-logo.png"
+              alt="Hudson Group of Schools Logo"
               width={50}
               height={50}
               className="rounded-full bg-white p-1"
             />
             <div className="hidden sm:block">
-              <h1 className="text-lg font-bold leading-tight">First Step</h1>
-              <p className="text-xs text-primary-foreground/80">Unique Schools</p>
+              <h1 className="text-lg font-bold leading-tight">Hudson</h1>
+              <p className="text-xs text-primary-foreground/80">Group of Schools</p>
             </div>
           </Link>
 

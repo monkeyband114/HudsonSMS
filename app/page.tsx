@@ -92,7 +92,7 @@ export default function HomePage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <div className="max-w-3xl mx-auto">
               <h1 className="text-3xl md:text-5xl font-bold text-primary mb-6 text-balance">
-                Welcome to First Step Unique Schools
+                Welcome to Hudson Group of Schools
               </h1>
               <p className="text-lg md:text-xl text-muted-foreground mb-4">
                 Building Strong Foundations for Lifelong Learning
@@ -138,12 +138,12 @@ export default function HomePage() {
             <div className="flex flex-col lg:flex-row gap-12 items-center">
               <div className="flex-1">
                 <h2 className="text-2xl md:text-4xl font-bold text-primary mb-6">
-                  About First Step Unique Schools
+                  About Hudson Group of Schools
                 </h2>
                 <div className="space-y-4 text-foreground/80 leading-relaxed">
                   <p>
                     Founded with a vision to provide quality education in a nurturing environment, 
-                    First Step Nursery and Primary Schools has been a beacon of academic excellence 
+                    Hudson Group of Schools has been a beacon of academic excellence 
                     in our community. We believe that every child deserves the opportunity to discover 
                     their potential and develop into confident, capable individuals.
                   </p>
@@ -154,7 +154,7 @@ export default function HomePage() {
                     social-emotional development.
                   </p>
                   <p>
-                    At First Step, we understand that early childhood education forms the foundation 
+                    At Hudson Group of Schools, we understand that early childhood education forms the foundation 
                     for lifelong learning. Our child-centered approach ensures that each pupil receives 
                     individual attention and support to thrive academically and personally.
                   </p>
@@ -171,7 +171,7 @@ export default function HomePage() {
                 <div className="relative w-full aspect-[4/3] rounded-lg overflow-hidden shadow-xl">
                   <Image
                     src="/images/school/Bildingser.jpeg"
-                    alt="First Step Schools Building"
+                    alt="Hudson Group of Schools Building"
                     fill
                     className="object-cover"
                   />
@@ -330,14 +330,14 @@ export default function HomePage() {
         {/* Final CTA Reinforcement Section */}
         <section className="py-20 bg-primary">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-2xl md:text-4xl font-bold text-primary-foreground mb-4 text-balance">
-              Join a School Where Learning Comes First
-            </h2>
-            <p className="text-primary-foreground/80 mb-10 max-w-2xl mx-auto leading-relaxed">
-              At First Step Unique Schools, we are committed to providing 
-              a world-class education that prepares your child for a bright future. 
-              Take the first step today.
-            </p>
+            <h2 className="text-2xl md:text-4xl font-bold text-primary mb-4">
+                Join a School Where Learning Comes First
+              </h2>
+              <p className="text-primary-foreground/80 mb-10 max-w-2xl mx-auto leading-relaxed">
+                At Hudson Group of Schools, we are committed to providing 
+                a world-class education that prepares your child for a bright future. 
+                Take the first step today.
+              </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/signup">
                 <Button size="lg" className="w-full sm:w-auto bg-secondary text-secondary-foreground hover:bg-secondary/90">

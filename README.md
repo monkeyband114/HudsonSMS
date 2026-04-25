@@ -1,6 +1,6 @@
-# First Step School Management System
+# Hudson Group of Schools Management System
 
-A comprehensive digital platform designed for First Step Unique Schools to streamline educational administration, enhance communication, and improve academic outcomes through modern web technology.
+A comprehensive digital platform designed for Hudson Group of Schools to streamline educational administration, enhance communication, and improve academic outcomes through modern web technology.
 
 ## 🌟 Overview
 
@@ -196,7 +196,7 @@ The system uses a comprehensive PostgreSQL schema with the following key tables:
 
 ## 📝 License
 
-This project is proprietary software for First Step Unique Schools.
+This project is proprietary software for Hudson Group of Schools.
 
 ## 🆘 Support
 
@@ -216,4 +216,4 @@ For technical support or questions:
 
 ---
 
-**Built with ❤️ for First Step Unique Schools**
+**Built with ❤️ for Hudson Group of Schools**

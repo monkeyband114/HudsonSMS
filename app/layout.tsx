@@ -8,22 +8,22 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: {
-    default: 'First Step Unique Schools',
-    template: '%s | First Step Unique Schools',
+    default: 'Hudson Group of Schools',
+    template: '%s | Hudson Group of Schools',
   },
-  description: 'Hard Work is the Secret of Success - First Step Unique Schools comprehensive management system for students, teachers, and administrators.',
+  description: 'Hard Work is the Secret of Success - Hudson Group of Schools comprehensive management system for students, teachers, and administrators.',
   generator: 'v0.app',
-  keywords: ['school', 'education', 'First Step Unique Schools', 'FSUS', 'school management'],
-  authors: [{ name: 'First Step Unique Schools' }],
+  keywords: ['school', 'education', 'Hudson Group of Schools', 'Hudson SMS', 'school management'],
+  authors: [{ name: 'Hudson Group of Schools' }],
   icons: {
-    icon: '/images/schllogo.jpeg',
-    shortcut: '/images/schllogo.jpeg',
-    apple: '/images/schllogo.jpeg',
+    icon: '/images/hudson-logo.png',
+    shortcut: '/images/hudson-logo.png',
+    apple: '/images/hudson-logo.png',
   },
   openGraph: {
-    title: 'First Step Unique Schools',
+    title: 'Hudson Group of Schools',
     description: 'Hard Work is the Secret of Success - Comprehensive school management system',
-    siteName: 'First Step Unique Schools',
+    siteName: 'Hudson Group of Schools',
     type: 'website',
   },
 }
