@@ -1,15 +1,14 @@
 "use client"
 
-import { useEffect, useState, useRef } from "react"
+import { useEffect, useState } from "react"
 import { createClient } from "@/lib/supabase/client"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
+import { ProfilePhotoUpload } from "@/components/profile-photo-upload"
 import { 
-  Camera, 
   Save, 
   Loader2, 
   Mail, 
@@ -38,9 +37,7 @@ export default function TeacherProfilePage() {
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [uploading, setUploading] = useState(false)
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null)
-  const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Form state
   const [formData, setFormData] = useState({
@@ -73,47 +70,6 @@ export default function TeacherProfilePage() {
 
     fetchProfile()
   }, [])
-
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file || !profile) return
-
-    setUploading(true)
-    setMessage(null)
-
-    try {
-      const formDataUpload = new FormData()
-      formDataUpload.append("file", file)
-      if (profile.profile_photo_url) {
-        formDataUpload.append("oldUrl", profile.profile_photo_url)
-      }
-
-      const response = await fetch("/api/upload", {
-        method: "POST",
-        body: formDataUpload,
-      })
-
-      const result = await response.json()
-
-      if (!response.ok) {
-        throw new Error(result.error || "Upload failed")
-      }
-
-      setProfile({ ...profile, profile_photo_url: result.url })
-      setMessage({ type: "success", text: "Profile photo updated successfully!" })
-    } catch (error) {
-      console.error("Upload error:", error)
-      setMessage({ 
-        type: "error", 
-        text: error instanceof Error ? error.message : "Failed to upload photo" 
-      })
-    } finally {
-      setUploading(false)
-      if (fileInputRef.current) {
-        fileInputRef.current.value = ""
-      }
-    }
-  }
 
   const handleSaveProfile = async () => {
     if (!profile) return
@@ -207,35 +163,16 @@ export default function TeacherProfilePage() {
         <CardContent className="p-6">
           <div className="flex flex-col md:flex-row gap-8 items-start">
             {/* Profile Photo Section */}
-            <div className="relative group">
-              <Avatar className="w-32 h-32 border-4 border-primary/10">
-                <AvatarImage src={profile?.profile_photo_url || undefined} alt={profile?.full_name} />
-                <AvatarFallback className="text-3xl bg-primary text-primary-foreground">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
-              
-              {/* Upload Overlay */}
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                disabled={uploading}
-                className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-              >
-                {uploading ? (
-                  <Loader2 className="h-8 w-8 text-white animate-spin" />
-                ) : (
-                  <Camera className="h-8 w-8 text-white" />
-                )}
-              </button>
-              
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/gif,image/webp"
-                onChange={handlePhotoUpload}
-                className="hidden"
-              />
-            </div>
+            <ProfilePhotoUpload
+              currentPhotoUrl={profile?.profile_photo_url ?? null}
+              initials={initials}
+              size="lg"
+              onUploadSuccess={(url) => {
+                setProfile((prev) => prev ? { ...prev, profile_photo_url: url } : prev)
+                setMessage({ type: "success", text: "Profile photo updated successfully!" })
+              }}
+              onUploadError={(msg) => setMessage({ type: "error", text: msg })}
+            />
 
             {/* Profile Info */}
             <div className="flex-1 space-y-3">
@@ -284,7 +221,7 @@ export default function TeacherProfilePage() {
               </div>
 
               <p className="text-xs text-muted-foreground pt-2">
-                Hover over your photo and click to change it
+                Hover over your photo and click the camera icon to change it
               </p>
             </div>
           </div>

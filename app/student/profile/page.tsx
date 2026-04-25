@@ -1,7 +1,8 @@
 "use client"
 
-import { useEffect, useState, useRef } from "react"
+import { useEffect, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { ProfilePhotoUpload } from "@/components/profile-photo-upload"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -32,7 +33,6 @@ import {
   GraduationCap, 
   BookOpen, 
   Hash,
-  Camera,
   Pencil,
   Loader2,
   Check,
@@ -82,7 +82,6 @@ export default function StudentProfilePage() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false)
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false)
-  const [isUploading, setIsUploading] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showCurrentPassword, setShowCurrentPassword] = useState(false)
@@ -113,7 +112,6 @@ export default function StudentProfilePage() {
     password: "",
   })
 
-  const fileInputRef = useRef<HTMLInputElement>(null)
   const supabase = createClient()
 
   useEffect(() => {
@@ -181,42 +179,6 @@ export default function StudentProfilePage() {
     }
     
     setLoading(false)
-  }
-
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file || !userProfile) return
-
-    setIsUploading(true)
-
-    try {
-      const formData = new FormData()
-      formData.append("file", file)
-      if (userProfile.profile_photo_url) {
-        formData.append("oldUrl", userProfile.profile_photo_url)
-      }
-
-      const response = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      })
-
-      if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || "Upload failed")
-      }
-
-      const data = await response.json()
-      setUserProfile({ ...userProfile, profile_photo_url: data.url })
-    } catch (error) {
-      console.error("Photo upload error:", error)
-      alert("Failed to upload photo. Please try again.")
-    } finally {
-      setIsUploading(false)
-      if (fileInputRef.current) {
-        fileInputRef.current.value = ""
-      }
-    }
   }
 
   const handleSaveProfile = async () => {
@@ -376,31 +338,15 @@ export default function StudentProfilePage() {
         <CardContent className="p-6">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
             {/* Avatar with upload */}
-            <div className="relative shrink-0">
-              <Avatar className="h-24 w-24">
-                <AvatarImage src={userProfile?.profile_photo_url || ""} alt={displayName} />
-                <AvatarFallback className="text-2xl font-bold bg-primary text-primary-foreground">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isUploading}
-                className="absolute -bottom-1 -right-1 p-1.5 rounded-full bg-primary text-primary-foreground shadow-md hover:bg-primary/90 transition-colors"
-                aria-label="Change profile photo"
-              >
-                {isUploading ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Camera className="h-3.5 w-3.5" />
-                )}
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handlePhotoUpload}
+            <div className="shrink-0">
+              <ProfilePhotoUpload
+                currentPhotoUrl={userProfile?.profile_photo_url ?? null}
+                initials={initials}
+                size="md"
+                onUploadSuccess={(url) =>
+                  setUserProfile((prev) => prev ? { ...prev, profile_photo_url: url } : prev)
+                }
+                onUploadError={(msg) => alert(msg)}
               />
             </div>
 
