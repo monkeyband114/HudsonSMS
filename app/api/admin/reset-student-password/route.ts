@@ -3,7 +3,7 @@ import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 
-const DEFAULT_PASSWORD = 'firststep123'
+const DEFAULT_PASSWORD = 'hudson123'
 const SALT_ROUNDS = 10
 
 export async function POST(request: NextRequest) {

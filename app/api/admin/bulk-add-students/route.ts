@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
       failed: [] as any[]
     }
 
-    const defaultPassword = "firststep123"
+    const defaultPassword = "hudson123"
     const hashedPassword = await bcrypt.hash(defaultPassword, 10)
 
     for (let i = 0; i < studentNames.length; i++) {
