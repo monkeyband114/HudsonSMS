@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
             student_id: studentId,
             role: "student",
             password: hashedPassword,
-            email: null,
+            email: placeholderEmail,
             account_status: "active",
             profile_completed: false,
             password_changed: false
