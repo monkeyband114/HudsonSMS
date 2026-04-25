@@ -14,10 +14,10 @@ export function Footer() {
                 alt="Hudson Group of Schools Logo"
                 width={60}
                 height={60}
-                className="rounded-full bg-white p-1"
+                className="rounded-full bg-white p-1 shadow-lg"
               />
               <div>
-                <h3 className="font-bold text-lg">Hudson Group</h3>
+                <h3 className="font-black text-lg">Hudson Group</h3>
                 <p className="text-sm text-primary-foreground/80">of Schools</p>
               </div>
             </div>
