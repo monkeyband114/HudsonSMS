@@ -177,7 +177,7 @@ export default function HomePage() {
                 </div>
                 <div className="absolute -bottom-6 -left-6 w-32 h-32 bg-secondary rounded-lg flex items-center justify-center shadow-lg">
                   <div className="text-center">
-                    <span className="block text-3xl font-bold text-secondary-foreground">11+</span>
+                    <span className="block text-3xl font-bold text-secondary-foreground">28+</span>
                     <span className="text-sm text-secondary-foreground/80">Years of Excellence</span>
                   </div>
                 </div>
@@ -192,7 +192,7 @@ export default function HomePage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               <StatCard icon={Users} value="300+" label="Enrolled Pupils" />
               <StatCard icon={GraduationCap} value="35+" label="Qualified Teachers" />
-              <StatCard icon={Award} value="11+" label="Years of Excellence" />
+              <StatCard icon={Award} value="28+" label="Years of Excellence" />
               <StatCard icon={BookOpen} value="12" label="Academic Programs" />
             </div>
           </div>
