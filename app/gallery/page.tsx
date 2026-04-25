@@ -10,48 +10,48 @@ import { ChevronRight, Home } from "lucide-react"
 
 const allImages: GalleryImage[] = [
   {
-    src: "/images/school/classroom.jpg",
-    alt: "Interactive Classroom Session",
-    category: "Classrooms",
-  },
-  {
-    src: "/images/school/playground.jpg",
-    alt: "Children Playing at Recess",
-    category: "Facilities",
-  },
-  {
-    src: "/images/school/graduation.jpg",
-    alt: "Annual Graduation Ceremony",
+    src: "/images/school/graduation-ceremony.jpeg",
+    alt: "Graduation Ceremony - Class of 2026",
     category: "Events",
   },
   {
-    src: "/images/school/cultural-day.jpg",
-    alt: "Cultural Day Celebrations",
+    src: "/images/school/career-day-engineering.jpeg",
+    alt: "Career Day - Engineering Professionals",
     category: "Events",
   },
   {
-    src: "/images/school/sports-day.jpg",
-    alt: "Inter-House Sports Competition",
+    src: "/images/school/medical-career-day.jpeg",
+    alt: "Medical Career Day - Healthcare Exploration",
     category: "Events",
   },
   {
-    src: "/images/school/assembly.jpg",
-    alt: "Morning Assembly Gathering",
+    src: "/images/school/cultural-festival.jpeg",
+    alt: "Cultural Festival Celebration",
+    category: "Events",
+  },
+  {
+    src: "/images/school/staff-traditional-attire.jpeg",
+    alt: "Staff in Traditional Attire",
+    category: "Events",
+  },
+  {
+    src: "/images/school/event-gathering.jpeg",
+    alt: "Community Event Gathering",
+    category: "Events",
+  },
+  {
+    src: "/images/school/school-group-photo.jpeg",
+    alt: "Student Group Photo",
     category: "Students",
   },
   {
-    src: "/images/school/library.jpg",
-    alt: "Library Reading Session",
-    category: "Facilities",
-  },
-  {
-    src: "/images/school/building.jpg",
-    alt: "School Building Exterior",
-    category: "Facilities",
+    src: "/images/school/talent-show-performance.jpeg",
+    alt: "Talent Show Performance",
+    category: "Events",
   },
 ]
 
-const categories = ["All", "Events", "Classrooms", "Facilities", "Students"]
+const categories = ["All", "Events", "Students"]
 
 export default function GalleryPage() {
   const [activeCategory, setActiveCategory] = useState("All")
@@ -86,8 +86,8 @@ export default function GalleryPage() {
               School Gallery
             </h1>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Explore moments from our vibrant school community. From classroom activities 
-              to special events, see what makes First Step Nursery and Primary Schools special.
+              Explore moments from our vibrant school community. From career development programs 
+              to cultural celebrations, see the many ways Hudson Group of Schools creates memorable experiences for our students.
             </p>
           </div>
         </section>
@@ -134,7 +134,7 @@ export default function GalleryPage() {
               Want to Be Part of Our Story?
             </h2>
             <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
-              Join the First Step family and create lasting memories with us.
+              Join the Hudson Group of Schools family and create lasting memories with us.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/signup">

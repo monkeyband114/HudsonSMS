@@ -21,63 +21,63 @@ import {
 
 const carouselSlides = [
   {
-    image: "/images/school/classroom.jpeg",
-    caption: "A Safe and Nurturing Learning Environment",
+    image: "/images/school/graduation-ceremony.jpeg",
+    caption: "Celebrating Student Achievements and Milestones",
   },
   {
-    image: "/images/school/playground.jpeg",
-    caption: "Interactive Classroom Experiences",
+    image: "/images/school/career-day-engineering.jpeg",
+    caption: "Career Exploration - Engineering Professionals",
   },
   {
-    image: "/images/school/graduation.jpeg",
-    caption: "Building Confidence from an Early Age",
+    image: "/images/school/medical-career-day.jpeg",
+    caption: "Inspiring Future Healthcare Leaders",
   },
   {
-    image: "/images/school/cultural-day.jpeg",
-    caption: "Celebrating Our Rich Cultural Heritage",
+    image: "/images/school/school-group-photo.jpeg",
+    caption: "Our Diverse and Talented Student Body",
   },
   {
-    image: "/images/school/escurtion.jpeg",
-    caption: "Teaching Children Through Live Interaction",
+    image: "/images/school/talent-show-performance.jpeg",
+    caption: "Nurturing Talent and Building Confidence",
   },
 ]
 
 const schoolEvents = [
   {
-    image: "/images/school/cultural-day.jpeg",
-    title: "Cultural Day Celebration",
-    description: "Students showcase the rich diversity of Nigerian cultures through traditional attire, dance, and performances.",
-    category: "Events",
-  },
-  {
-    image: "/images/school/graduation.jpeg",
+    image: "/images/school/graduation-ceremony.jpeg",
     title: "Graduation Ceremony",
     description: "Celebrating our pupils as they complete their primary education and move on to new academic adventures.",
     category: "Events",
   },
   {
-    image: "/images/school/sports-day.jpeg",
-    title: "Inter-House Sports Day",
-    description: "Annual athletic competition where students compete in various sporting events representing their house teams.",
-    category: "Sports",
+    image: "/images/school/career-day-engineering.jpeg",
+    title: "Career Day - Engineering",
+    description: "Students explore science and engineering careers through interactive demonstrations and professional mentorship.",
+    category: "Events",
   },
   {
-    image: "/images/school/debates.jpeg",
-    title: "Morning Assembly",
-    description: "Daily gatherings that foster discipline, unity, and school spirit among our students and staff.",
-    category: "Daily Life",
+    image: "/images/school/medical-career-day.jpeg",
+    title: "Career Day - Medical Profession",
+    description: "Inspiring the next generation of healthcare professionals through career exposure and hands-on learning.",
+    category: "Events",
   },
   {
-    image: "/images/school/debates.jpeg",
-    title: "Reading Club Activities",
-    description: "Encouraging a love for reading through interactive library sessions and book discussions.",
-    category: "Academics",
+    image: "/images/school/cultural-festival.jpeg",
+    title: "Cultural Festival",
+    description: "Celebrating the rich diversity of Nigerian cultures through traditional performances and cultural expressions.",
+    category: "Events",
   },
   {
-    image: "/images/school/cultural-day2.jpeg",
-    title: "Activities",
-    description: "Students showcase their innovative projects and discoveries at our annual science exhibition.",
-    category: "Academics",
+    image: "/images/school/staff-traditional-attire.jpeg",
+    title: "Traditional Heritage Celebration",
+    description: "Staff and community members celebrate cultural pride through traditional attire and celebrations.",
+    category: "Events",
+  },
+  {
+    image: "/images/school/event-gathering.jpeg",
+    title: "Community Event",
+    description: "Bringing together students, staff, and families for memorable moments and celebration.",
+    category: "Events",
   },
 ]
 
