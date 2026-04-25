@@ -202,8 +202,10 @@ This project is proprietary software for Hudson Group of Schools.
 
 For technical support or questions:
 
+- Contact Dinstack LTD (Website Developer & Maintainer)
+- Phone: +2348134783993
 - Create an issue in this repository
-- Contact the development team
+- Contact the school administration
 
 ## 🎯 Future Enhancements
 
@@ -216,4 +218,10 @@ For technical support or questions:
 
 ---
 
+**Motto: Hard Work is the Secret to Success**
+
+**Location**: Anguanmakama, Kaduna State, Nigeria
+
 **Built with ❤️ for Hudson Group of Schools**
+
+**Website Designed & Maintained by Dinstack LTD** | Phone: +2348134783993

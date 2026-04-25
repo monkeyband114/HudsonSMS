@@ -95,12 +95,11 @@ export default function HomePage() {
                 Welcome to Hudson Group of Schools
               </h1>
               <p className="text-lg md:text-xl text-muted-foreground mb-4">
-                Building Strong Foundations for Lifelong Learning
+                Anguanmakama, Kaduna | Kaduna State, Nigeria
               </p>
               <p className="text-foreground/80 mb-10 leading-relaxed">
-                Our comprehensive school management platform helps streamline student records, 
-                teacher assignments, academic results, and administrative tasks - all in one secure, 
-                easy-to-use digital environment.
+                Founded on the principle that hard work is the secret to success, Hudson Group of Schools 
+                is committed to nurturing excellence, character, and innovation in our students.
               </p>
               
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
