@@ -86,20 +86,20 @@ export function ImageUpload({
     <div className="space-y-4">
       <div
         onClick={() => fileInputRef.current?.click()}
-        className="relative border-2 border-dashed border-gray-300 rounded-lg p-8 cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-colors"
+        className="relative border-2 border-dashed border-border rounded-lg p-8 cursor-pointer hover:border-primary hover:bg-primary/5 transition-colors"
       >
         {isUploading ? (
           <div className="flex flex-col items-center justify-center gap-2">
-            <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
-            <p className="text-sm text-gray-600">Uploading...</p>
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            <p className="text-sm text-muted-foreground">Uploading...</p>
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center gap-2">
-            <Upload className="w-8 h-8 text-gray-400" />
-            <p className="text-sm font-medium text-gray-700">
+            <Upload className="w-8 h-8 text-muted-foreground" />
+            <p className="text-sm font-medium text-foreground">
               Drag and drop your image here, or click to select
             </p>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-muted-foreground">
               Max {maxSizeMB}MB • JPEG, PNG, WebP
             </p>
           </div>
@@ -119,11 +119,11 @@ export function ImageUpload({
           <img
             src={preview}
             alt="Preview"
-            className="w-full h-auto rounded-lg border border-gray-200"
+            className="w-full h-auto rounded-lg border border-border"
           />
           <button
             onClick={handleRemovePreview}
-            className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600"
+            className="absolute top-2 right-2 p-1 bg-destructive text-destructive-foreground rounded-full hover:bg-destructive/90"
             disabled={isUploading}
           >
             <X className="w-4 h-4" />

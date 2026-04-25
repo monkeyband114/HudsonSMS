@@ -2,15 +2,15 @@
 
 import React from "react"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect } from "react"
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Camera, Loader2, Save, User, Lock, Shield, CheckCircle, AlertCircle } from "lucide-react"
+import { ProfilePhotoUpload } from "@/components/profile-photo-upload"
+import { Loader2, Save, User, Lock, Shield, CheckCircle, AlertCircle, Camera } from "lucide-react"
 import { useRouter } from "next/navigation"
 
 interface UserProfile {
@@ -30,9 +30,7 @@ export default function SettingsPage() {
   const [user, setUser] = useState<UserProfile | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [uploading, setUploading] = useState(false)
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null)
-  const fileInputRef = useRef<HTMLInputElement>(null)
   const router = useRouter()
   const supabase = createClient()
 
@@ -113,47 +111,6 @@ export default function SettingsPage() {
       setMessage({ type: "error", text: "Failed to load profile. Please try again." })
     } finally {
       setLoading(false)
-    }
-  }
-
-  async function handlePhotoUpload(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    if (!file || !user) return
-
-    setUploading(true)
-    setMessage(null)
-
-    try {
-      const formData = new FormData()
-      formData.append("file", file)
-      if (user.profile_photo_url) {
-        formData.append("oldUrl", user.profile_photo_url)
-      }
-
-      const response = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      })
-
-      const result = await response.json()
-
-      if (!response.ok) {
-        throw new Error(result.error || "Upload failed")
-      }
-
-      setUser({ ...user, profile_photo_url: result.url })
-      setMessage({ type: "success", text: "Profile photo updated successfully" })
-    } catch (error) {
-      console.error("Upload error:", error)
-      setMessage({
-        type: "error",
-        text: error instanceof Error ? error.message : "Failed to upload photo",
-      })
-    } finally {
-      setUploading(false)
-      if (fileInputRef.current) {
-        fileInputRef.current.value = ""
-      }
     }
   }
 
@@ -291,54 +248,24 @@ export default function SettingsPage() {
                 Profile Photo
               </CardTitle>
               <CardDescription>
-                Upload a profile photo. Accepted formats: JPEG, PNG, GIF, WebP. Max size: 5MB.
+                Hover over your photo and click to upload. Accepted: JPEG, PNG, GIF, WebP. Max 5 MB.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="flex items-center gap-6">
-                <div className="relative">
-                  <Avatar className="h-24 w-24">
-                    <AvatarImage src={user.profile_photo_url || undefined} alt={user.full_name} />
-                    <AvatarFallback className="bg-primary text-primary-foreground text-2xl">
-                      {getInitials(user.full_name)}
-                    </AvatarFallback>
-                  </Avatar>
-                  {uploading && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-background/80 rounded-full">
-                      <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                    </div>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/gif,image/webp"
-                    onChange={handlePhotoUpload}
-                    className="hidden"
-                    id="photo-upload"
-                  />
-                  <Button
-                    variant="outline"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={uploading}
-                  >
-                    {uploading ? (
-                      <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Uploading...
-                      </>
-                    ) : (
-                      <>
-                        <Camera className="h-4 w-4 mr-2" />
-                        Change Photo
-                      </>
-                    )}
-                  </Button>
-                  <p className="text-xs text-muted-foreground">
-                    Click to upload a new profile photo
-                  </p>
-                </div>
+                <ProfilePhotoUpload
+                  currentPhotoUrl={user.profile_photo_url}
+                  initials={getInitials(user.full_name)}
+                  size="md"
+                  onUploadSuccess={(url) => {
+                    setUser({ ...user, profile_photo_url: url })
+                    setMessage({ type: "success", text: "Profile photo updated successfully" })
+                  }}
+                  onUploadError={(msg) => setMessage({ type: "error", text: msg })}
+                />
+                <p className="text-sm text-muted-foreground">
+                  Hover over the photo and click the camera icon to change it.
+                </p>
               </div>
             </CardContent>
           </Card>
