@@ -120,14 +120,14 @@ export function AdminSidebar() {
         {/* Logo Section */}
         <div className="flex items-center gap-3 p-6 border-b border-primary-foreground/10">
           <Image
-            src="/images/schllogo.jpeg"
-            alt="School Logo"
+            src="/images/hudson-logo.png"
+            alt="Hudson Group of Schools Logo"
             width={40}
             height={40}
-            className="rounded-lg"
+            className="rounded-lg shadow-md"
           />
           <div className="flex-1 min-w-0">
-            <h2 className="font-bold text-sm leading-tight truncate">First Step</h2>
+            <h2 className="font-black text-sm leading-tight truncate">Hudson</h2>
             <p className="text-xs text-primary-foreground/70 truncate">Admin Portal</p>
           </div>
           <Button

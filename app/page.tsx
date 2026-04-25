@@ -21,63 +21,63 @@ import {
 
 const carouselSlides = [
   {
-    image: "/images/school/classroom.jpeg",
-    caption: "A Safe and Nurturing Learning Environment",
+    image: "/images/school/graduation-ceremony.jpeg",
+    caption: "Celebrating Student Achievements and Milestones",
   },
   {
-    image: "/images/school/playground.jpeg",
-    caption: "Interactive Classroom Experiences",
+    image: "/images/school/career-day-engineering.jpeg",
+    caption: "Career Exploration - Engineering Professionals",
   },
   {
-    image: "/images/school/graduation.jpeg",
-    caption: "Building Confidence from an Early Age",
+    image: "/images/school/medical-career-day.jpeg",
+    caption: "Inspiring Future Healthcare Leaders",
   },
   {
-    image: "/images/school/cultural-day.jpeg",
-    caption: "Celebrating Our Rich Cultural Heritage",
+    image: "/images/school/school-group-photo.jpeg",
+    caption: "Our Diverse and Talented Student Body",
   },
   {
-    image: "/images/school/escurtion.jpeg",
-    caption: "Teaching Children Through Live Interaction",
+    image: "/images/school/talent-show-performance.jpeg",
+    caption: "Nurturing Talent and Building Confidence",
   },
 ]
 
 const schoolEvents = [
   {
-    image: "/images/school/cultural-day.jpeg",
-    title: "Cultural Day Celebration",
-    description: "Students showcase the rich diversity of Nigerian cultures through traditional attire, dance, and performances.",
-    category: "Events",
-  },
-  {
-    image: "/images/school/graduation.jpeg",
+    image: "/images/school/graduation-ceremony.jpeg",
     title: "Graduation Ceremony",
     description: "Celebrating our pupils as they complete their primary education and move on to new academic adventures.",
     category: "Events",
   },
   {
-    image: "/images/school/sports-day.jpeg",
-    title: "Inter-House Sports Day",
-    description: "Annual athletic competition where students compete in various sporting events representing their house teams.",
-    category: "Sports",
+    image: "/images/school/career-day-engineering.jpeg",
+    title: "Career Day - Engineering",
+    description: "Students explore science and engineering careers through interactive demonstrations and professional mentorship.",
+    category: "Events",
   },
   {
-    image: "/images/school/debates.jpeg",
-    title: "Morning Assembly",
-    description: "Daily gatherings that foster discipline, unity, and school spirit among our students and staff.",
-    category: "Daily Life",
+    image: "/images/school/medical-career-day.jpeg",
+    title: "Career Day - Medical Profession",
+    description: "Inspiring the next generation of healthcare professionals through career exposure and hands-on learning.",
+    category: "Events",
   },
   {
-    image: "/images/school/debates.jpeg",
-    title: "Reading Club Activities",
-    description: "Encouraging a love for reading through interactive library sessions and book discussions.",
-    category: "Academics",
+    image: "/images/school/cultural-festival.jpeg",
+    title: "Cultural Festival",
+    description: "Celebrating the rich diversity of Nigerian cultures through traditional performances and cultural expressions.",
+    category: "Events",
   },
   {
-    image: "/images/school/cultural-day2.jpeg",
-    title: "Activities",
-    description: "Students showcase their innovative projects and discoveries at our annual science exhibition.",
-    category: "Academics",
+    image: "/images/school/staff-traditional-attire.jpeg",
+    title: "Traditional Heritage Celebration",
+    description: "Staff and community members celebrate cultural pride through traditional attire and celebrations.",
+    category: "Events",
+  },
+  {
+    image: "/images/school/event-gathering.jpeg",
+    title: "Community Event",
+    description: "Bringing together students, staff, and families for memorable moments and celebration.",
+    category: "Events",
   },
 ]
 
@@ -92,15 +92,14 @@ export default function HomePage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <div className="max-w-3xl mx-auto">
               <h1 className="text-3xl md:text-5xl font-bold text-primary mb-6 text-balance">
-                Welcome to First Step Unique Schools
+                Welcome to Hudson Group of Schools
               </h1>
               <p className="text-lg md:text-xl text-muted-foreground mb-4">
-                Building Strong Foundations for Lifelong Learning
+                Anguanmakama, Kaduna | Kaduna State, Nigeria
               </p>
               <p className="text-foreground/80 mb-10 leading-relaxed">
-                Our comprehensive school management platform helps streamline student records, 
-                teacher assignments, academic results, and administrative tasks - all in one secure, 
-                easy-to-use digital environment.
+                Founded on the principle that hard work is the secret to success, Hudson Group of Schools 
+                is committed to nurturing excellence, character, and innovation in our students.
               </p>
               
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -138,12 +137,12 @@ export default function HomePage() {
             <div className="flex flex-col lg:flex-row gap-12 items-center">
               <div className="flex-1">
                 <h2 className="text-2xl md:text-4xl font-bold text-primary mb-6">
-                  About First Step Unique Schools
+                  About Hudson Group of Schools
                 </h2>
                 <div className="space-y-4 text-foreground/80 leading-relaxed">
                   <p>
                     Founded with a vision to provide quality education in a nurturing environment, 
-                    First Step Nursery and Primary Schools has been a beacon of academic excellence 
+                    Hudson Group of Schools has been a beacon of academic excellence 
                     in our community. We believe that every child deserves the opportunity to discover 
                     their potential and develop into confident, capable individuals.
                   </p>
@@ -154,7 +153,7 @@ export default function HomePage() {
                     social-emotional development.
                   </p>
                   <p>
-                    At First Step, we understand that early childhood education forms the foundation 
+                    At Hudson Group of Schools, we understand that early childhood education forms the foundation 
                     for lifelong learning. Our child-centered approach ensures that each pupil receives 
                     individual attention and support to thrive academically and personally.
                   </p>
@@ -170,15 +169,15 @@ export default function HomePage() {
               <div className="flex-1 relative">
                 <div className="relative w-full aspect-[4/3] rounded-lg overflow-hidden shadow-xl">
                   <Image
-                    src="/images/school/Bildingser.jpeg"
-                    alt="First Step Schools Building"
+                    src="/images/school/school-group-photo.jpeg"
+                    alt="Hudson Group of Schools Students"
                     fill
                     className="object-cover"
                   />
                 </div>
                 <div className="absolute -bottom-6 -left-6 w-32 h-32 bg-secondary rounded-lg flex items-center justify-center shadow-lg">
                   <div className="text-center">
-                    <span className="block text-3xl font-bold text-secondary-foreground">11+</span>
+                    <span className="block text-3xl font-bold text-secondary-foreground">28+</span>
                     <span className="text-sm text-secondary-foreground/80">Years of Excellence</span>
                   </div>
                 </div>
@@ -193,7 +192,7 @@ export default function HomePage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               <StatCard icon={Users} value="300+" label="Enrolled Pupils" />
               <StatCard icon={GraduationCap} value="35+" label="Qualified Teachers" />
-              <StatCard icon={Award} value="11+" label="Years of Excellence" />
+              <StatCard icon={Award} value="28+" label="Years of Excellence" />
               <StatCard icon={BookOpen} value="12" label="Academic Programs" />
             </div>
           </div>
@@ -330,14 +329,14 @@ export default function HomePage() {
         {/* Final CTA Reinforcement Section */}
         <section className="py-20 bg-primary">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-2xl md:text-4xl font-bold text-primary-foreground mb-4 text-balance">
-              Join a School Where Learning Comes First
-            </h2>
-            <p className="text-primary-foreground/80 mb-10 max-w-2xl mx-auto leading-relaxed">
-              At First Step Unique Schools, we are committed to providing 
-              a world-class education that prepares your child for a bright future. 
-              Take the first step today.
-            </p>
+            <h2 className="text-2xl md:text-4xl font-bold text-primary mb-4">
+                Join a School Where Learning Comes First
+              </h2>
+              <p className="text-primary-foreground/80 mb-10 max-w-2xl mx-auto leading-relaxed">
+                At Hudson Group of Schools, we are committed to providing 
+                a world-class education that prepares your child for a bright future. 
+                Take the first step today.
+              </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/signup">
                 <Button size="lg" className="w-full sm:w-auto bg-secondary text-secondary-foreground hover:bg-secondary/90">

@@ -10,19 +10,19 @@ export function Footer() {
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
               <Image
-                src="/images/schllogo.jpeg"
-                alt="First Step Nursery and Primary Schools Logo"
+                src="/images/hudson-logo.png"
+                alt="Hudson Group of Schools Logo"
                 width={60}
                 height={60}
-                className="rounded-full bg-white p-1"
+                className="rounded-full bg-white p-1 shadow-lg"
               />
               <div>
-                <h3 className="font-bold text-lg">First Step Nursery</h3>
-                <p className="text-sm text-primary-foreground/80">and Primary Schools</p>
+                <h3 className="font-black text-lg">Hudson Group</h3>
+                <p className="text-sm text-primary-foreground/80">of Schools</p>
               </div>
             </div>
             <p className="text-sm text-primary-foreground/80 leading-relaxed">
-              Building Strong Foundations for Lifelong Learning
+              Motto: Hard Work is the Secret to Success
             </p>
           </div>
 
@@ -62,16 +62,17 @@ export function Footer() {
           <div>
             <h4 className="font-semibold text-lg mb-4">Contact Us</h4>
             <ul className="space-y-2 text-primary-foreground/80">
-              <li>123 Education Lane</li>
-              <li>Learning City, LC 12345</li>
-              <li>Phone: (123) 456-7890</li>
-              <li>Email: info@firststepschools.edu</li>
+              <li>Anguanmakama, Kaduna</li>
+              <li>Kaduna State, Nigeria</li>
+              <li>Phone: +2348134783993</li>
+              <li>Email: info@hudsonschools.edu</li>
             </ul>
           </div>
         </div>
 
         <div className="border-t border-primary-foreground/20 mt-8 pt-8 text-center text-sm text-primary-foreground/60">
-          <p>&copy; {new Date().getFullYear()} First Step Nursery and Primary Schools. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Hudson Group of Schools. All rights reserved.</p>
+          <p className="mt-2 text-xs">Website designed and maintained by Dinstack LTD</p>
         </div>
       </div>
     </footer>

@@ -14,17 +14,17 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           {/* Left side - Logo and School Name */}
-          <Link href="/" className="flex items-center gap-3">
+          <Link href="/" className="flex items-center gap-3 group">
             <Image
-              src="/images/schllogo.jpeg"
-              alt="First Step Nursery and Primary Schools Logo"
+              src="/images/hudson-logo.png"
+              alt="Hudson Group of Schools Logo"
               width={50}
               height={50}
-              className="rounded-full bg-white p-1"
+              className="rounded-full bg-white p-1 shadow-lg group-hover:shadow-xl transition-shadow duration-200"
             />
             <div className="hidden sm:block">
-              <h1 className="text-lg font-bold leading-tight">First Step</h1>
-              <p className="text-xs text-primary-foreground/80">Unique Schools</p>
+              <h1 className="text-lg font-black leading-tight group-hover:text-secondary transition-colors">Hudson</h1>
+              <p className="text-xs text-primary-foreground/80">Group of Schools</p>
             </div>
           </Link>
 
