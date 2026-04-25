@@ -169,8 +169,8 @@ export default function HomePage() {
               <div className="flex-1 relative">
                 <div className="relative w-full aspect-[4/3] rounded-lg overflow-hidden shadow-xl">
                   <Image
-                    src="/images/school/Bildingser.jpeg"
-                    alt="Hudson Group of Schools Building"
+                    src="/images/school/school-group-photo.jpeg"
+                    alt="Hudson Group of Schools Students"
                     fill
                     className="object-cover"
                   />
