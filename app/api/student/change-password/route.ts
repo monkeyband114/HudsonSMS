@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
 
     // Also update the Supabase Auth password for the placeholder email
     if (studentData.student_id) {
-      const authEmail = `${studentData.student_id.toLowerCase()}@noreply.firststepus.local`
+      const authEmail = `${studentData.student_id.toLowerCase()}@noreply.hudsonschools.local`
       
       // Get the auth user by email and update password
       const { data: authUsers } = await supabaseAdmin.auth.admin.listUsers()

@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Return the placeholder auth email so the client can create a Supabase session
-    const authEmail = `${student.student_id.toLowerCase()}@noreply.firststepus.local`
+    const authEmail = `${student.student_id.toLowerCase()}@noreply.hudsonschools.local`
 
     return NextResponse.json({
       success: true,
