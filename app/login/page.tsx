@@ -211,7 +211,7 @@ function LoginForm() {
               <Input
                 id="studentId"
                 type="text"
-                placeholder="e.g., FSUS-0101"
+                placeholder="e.g., HGS-0101"
                 value={studentId}
                 onChange={(e) => setStudentId(e.target.value.toUpperCase())}
                 required

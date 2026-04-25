@@ -47,7 +47,7 @@ const supabase = createClient(supabaseUrl, supabaseServiceRoleKey, {
 
 const generateStudentId = async (sequence: number): Promise<string> => {
   const currentYear = new Date().getFullYear() % 100
-  return `FSUS-${String(currentYear).padStart(2, "0")}${String(sequence).padStart(2, "0")}`
+  return `HGS-${String(currentYear).padStart(2, "0")}${String(sequence).padStart(2, "0")}`
 }
 
 const bulkAddStudents = async () => {
@@ -70,7 +70,7 @@ const bulkAddStudents = async () => {
   let startSequence = 1
   if (lastStudent && lastStudent.length > 0 && lastStudent[0].admission_number) {
     const lastId = lastStudent[0].admission_number
-    const match = lastId.match(/FSUS-\d{2}(\d{2})/)
+    const match = lastId.match(/HGS-\d{2}(\d{2})/)
     if (match) {
       startSequence = parseInt(match[1]) + 1
       if (startSequence > 99) {
@@ -84,7 +84,7 @@ const bulkAddStudents = async () => {
     const sequence = startSequence + i
     const studentId = await generateStudentId(sequence)
     const password = "firststep123"
-    const tempEmail = `student-${studentId.toLowerCase().replace("-", "")}@firststesp.local`
+    const tempEmail = `student-${studentId.toLowerCase().replace("-", "")}@hudsonschools.local`
 
     try {
       // Create auth user with admin API

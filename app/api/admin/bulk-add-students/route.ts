@@ -30,14 +30,14 @@ export async function POST(request: NextRequest) {
       .from("users")
       .select("student_id")
       .eq("role", "student")
-      .like("student_id", "FSUS-%")
+      .like("student_id", "HGS-%")
       .order("student_id", { ascending: false })
       .limit(1)
 
     let nextNumber = 1
     if (lastStudent && lastStudent.length > 0 && lastStudent[0].student_id) {
       const lastId = lastStudent[0].student_id
-      const match = lastId.match(/FSUS-(\d+)/)
+      const match = lastId.match(/HGS-(\d+)/)
       if (match) {
         nextNumber = parseInt(match[1]) + 1
       }
@@ -60,13 +60,13 @@ export async function POST(request: NextRequest) {
       }
 
       try {
-        const studentId = `FSUS-${String(nextNumber + i).padStart(4, "0")}`
+        const studentId = `HGS-${String(nextNumber + i).padStart(4, "0")}`
 
         // The users table has a FK constraint to auth.users(id), so we must
         // create an auth entry. Using admin.createUser with email_confirm: true
         // does NOT send any email — it bypasses the email flow entirely.
         // The placeholder email is never used for login.
-        const placeholderEmail = `${studentId.toLowerCase()}@noreply.firststepus.local`
+        const placeholderEmail = `${studentId.toLowerCase()}@noreply.hudsonschools.local`
 
         const { data: authData, error: authError } = await supabase.auth.admin.createUser({
           email: placeholderEmail,
