@@ -1,5 +1,5 @@
 -- =====================================================
--- First Step Nursery and Primary Schools
+-- Hudson Group of Schools
 -- Database Schema - Core Tables
 -- =====================================================
 

@@ -192,7 +192,7 @@ export default function StudentsPage() {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Student Credentials — First Step Nursery/Primary School</title>
+          <title>Student Credentials — Hudson Group of Schools</title>
           <style>
             body { font-family: Arial, sans-serif; margin: 32px; color: #111; }
             h1 { font-size: 18px; text-align: center; margin-bottom: 4px; }
@@ -205,7 +205,7 @@ export default function StudentsPage() {
           </style>
         </head>
         <body>
-          <h1>FIRST STEP NURSERY/PRIMARY SCHOOL, OREROKPE</h1>
+          <h1>HUDSON GROUP OF SCHOOLS, OREROKPE</h1>
           <p class="sub">Student Login Credentials &nbsp;|&nbsp; Total: ${filteredStudents.length} students</p>
           <table>
             <thead>

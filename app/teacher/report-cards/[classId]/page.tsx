@@ -207,7 +207,7 @@ export default function ReportCardClassPage() {
       className: classData.class_name,
       sessionName: session.session_name,
       term: session.term,
-      schoolName: "First Step Nursery/Primary School",
+      schoolName: "Hudson Group of Schools",
       students,
       initialTraits,
       initialSignatureUrl,

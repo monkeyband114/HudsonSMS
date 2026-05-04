@@ -708,15 +708,16 @@ CREATE TABLE IF NOT EXISTS public.attendance (
   id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id       UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
   class_id         UUID NOT NULL REFERENCES public.classes(id) ON DELETE CASCADE,
+  session_id       UUID NOT NULL REFERENCES public.academic_sessions(id) ON DELETE CASCADE,
   date             DATE NOT NULL,
-  status           TEXT NOT NULL CHECK (status IN ('present','absent','late','excused')),
+  status           TEXT CHECK (status IS NULL OR status IN ('present','absent','late','excused')),
   morning_status   TEXT CHECK (morning_status IS NULL OR morning_status IN ('present','absent')),
   afternoon_status TEXT CHECK (afternoon_status IS NULL OR afternoon_status IN ('present','absent')),
   remarks          TEXT,
   marked_by        UUID NOT NULL REFERENCES public.users(id) ON DELETE SET NULL,
   created_at       TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at       TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  UNIQUE(student_id, class_id, date)
+  UNIQUE(student_id, class_id, date, session_id)
 );
 
 ALTER TABLE public.attendance ENABLE ROW LEVEL SECURITY;
@@ -942,12 +943,23 @@ CREATE POLICY "teachers_delete_own_assignments" ON public.assignments
 
 CREATE POLICY "students_view_assignments" ON public.assignments
   FOR SELECT USING (
+    -- Student can view assignments for classes they're enrolled in (old v1 table)
     EXISTS (
       SELECT 1 FROM public.student_enrollments se
       WHERE se.student_id = auth.uid()
         AND se.class_id = assignments.class_id
         AND se.academic_session_id = assignments.academic_session_id
         AND se.status = 'active'
+    )
+    OR
+    -- Student can view assignments for classes they're enrolled in (new v2 table)
+    -- v2 uses session_id (not academic_session_id) and doesn't have a status column
+    EXISTS (
+      SELECT 1 FROM public.student_enrollments_v2 sev2
+      INNER JOIN public.academic_sessions sess ON sev2.session_id = sess.id
+      WHERE sev2.student_id = auth.uid()
+        AND sev2.class_id = assignments.class_id
+        AND sess.id = assignments.academic_session_id
     )
   );
 
