@@ -710,7 +710,7 @@ CREATE TABLE IF NOT EXISTS public.attendance (
   class_id         UUID NOT NULL REFERENCES public.classes(id) ON DELETE CASCADE,
   session_id       UUID NOT NULL REFERENCES public.academic_sessions(id) ON DELETE CASCADE,
   date             DATE NOT NULL,
-  status           TEXT NOT NULL CHECK (status IN ('present','absent','late','excused')),
+  status           TEXT CHECK (status IS NULL OR status IN ('present','absent','late','excused')),
   morning_status   TEXT CHECK (morning_status IS NULL OR morning_status IN ('present','absent')),
   afternoon_status TEXT CHECK (afternoon_status IS NULL OR afternoon_status IN ('present','absent')),
   remarks          TEXT,
