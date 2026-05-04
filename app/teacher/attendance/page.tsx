@@ -201,7 +201,6 @@ export default function TeacherAttendancePage() {
       .select("*")
       .eq("class_id", selectedClass.id)
       .eq("date", selectedDate)
-      .eq("session_id", currentSession.id)
 
     if (error) {
       console.error("Error fetching attendance:", error)
@@ -218,18 +217,26 @@ export default function TeacherAttendancePage() {
   }
 
   const handleStatusChange = (studentId: string, period: "morning" | "afternoon", status: AttendanceStatus) => {
-    setAttendanceRecords(prev => ({
-      ...prev,
-      [studentId]: {
-        ...prev[studentId],
-        student_id: studentId,
-        class_id: selectedClass?.id || "",
-        date: selectedDate,
-        morning_status: period === "morning" ? status : (prev[studentId]?.morning_status || null),
-        afternoon_status: period === "afternoon" ? status : (prev[studentId]?.afternoon_status || null),
-        remarks: prev[studentId]?.remarks || null
+    setAttendanceRecords(prev => {
+      const current = prev[studentId]
+      const currentStatus = period === "morning" ? current?.morning_status : current?.afternoon_status
+      
+      // Toggle: if already marked with this status, clear it; otherwise set the new status
+      const newStatus = currentStatus === status ? null : status
+      
+      return {
+        ...prev,
+        [studentId]: {
+          ...prev[studentId],
+          student_id: studentId,
+          class_id: selectedClass?.id || "",
+          date: selectedDate,
+          morning_status: period === "morning" ? newStatus : (prev[studentId]?.morning_status || null),
+          afternoon_status: period === "afternoon" ? newStatus : (prev[studentId]?.afternoon_status || null),
+          remarks: prev[studentId]?.remarks || null
+        }
       }
-    }))
+    })
     setHasUnsavedChanges(true)
   }
 
@@ -295,7 +302,7 @@ export default function TeacherAttendancePage() {
       return
     }
 
-    // Prepare records for upsert, including session_id
+    // Prepare records for upsert
     const recordsToSave = Object.values(attendanceRecords).map(record => ({
       student_id: record.student_id,
       class_id: record.class_id,
@@ -303,7 +310,6 @@ export default function TeacherAttendancePage() {
       morning_status: record.morning_status,
       afternoon_status: record.afternoon_status,
       remarks: record.remarks,
-      session_id: currentSession?.id,
       marked_by: user.id
     }))
 
@@ -317,7 +323,7 @@ export default function TeacherAttendancePage() {
     const { error } = await supabase
       .from("attendance")
       .upsert(recordsToSave, {
-        onConflict: "student_id,class_id,date,session_id"
+        onConflict: "student_id,class_id,date"
       })
 
     if (error) {
