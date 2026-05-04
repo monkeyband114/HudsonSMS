@@ -258,7 +258,7 @@ export default function KGReportCard({ student, data }: KGReportCardProps) {
         {/* Header */}
         <div className="text-center border-b pb-4">
           <h1 className="text-xl font-bold text-foreground uppercase">
-            First Step Nursery/Primary School, Orerokpe
+            Hudson Group of Schools, Orerokpe
           </h1>
           <p className="text-sm text-muted-foreground mt-1">Progress Report From</p>
         </div>

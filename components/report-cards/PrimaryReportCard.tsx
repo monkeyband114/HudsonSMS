@@ -442,7 +442,7 @@ export default function PrimaryReportCard({
               </div>
               <div>
                 <h1 className="text-lg font-extrabold uppercase tracking-wide text-foreground leading-tight">
-                  First Step Nursery/Primary School
+                  Hudson Group of Schools
                 </h1>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   No. 21 Chief Eyimofe Street, Orerokpe, Delta State
