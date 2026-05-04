@@ -62,6 +62,7 @@ interface AttendanceRecord {
   id?: string
   student_id: string
   class_id: string
+  session_id: string
   date: string
   morning_status: "present" | "absent" | null
   afternoon_status: "present" | "absent" | null
@@ -201,6 +202,7 @@ export default function TeacherAttendancePage() {
       .select("*")
       .eq("class_id", selectedClass.id)
       .eq("date", selectedDate)
+      .eq("session_id", currentSession.id)
 
     if (error) {
       console.error("Error fetching attendance:", error)
@@ -230,6 +232,7 @@ export default function TeacherAttendancePage() {
           ...prev[studentId],
           student_id: studentId,
           class_id: selectedClass?.id || "",
+          session_id: currentSession?.id || "",
           date: selectedDate,
           morning_status: period === "morning" ? newStatus : (prev[studentId]?.morning_status || null),
           afternoon_status: period === "afternoon" ? newStatus : (prev[studentId]?.afternoon_status || null),
@@ -247,6 +250,7 @@ export default function TeacherAttendancePage() {
         ...prev[studentId],
         student_id: studentId,
         class_id: selectedClass?.id || "",
+        session_id: currentSession?.id || "",
         date: selectedDate,
         morning_status: prev[studentId]?.morning_status || null,
         afternoon_status: prev[studentId]?.afternoon_status || null,
@@ -263,6 +267,7 @@ export default function TeacherAttendancePage() {
         ...newRecords[enrollment.student_id],
         student_id: enrollment.student_id,
         class_id: selectedClass?.id || "",
+        session_id: currentSession?.id || "",
         date: selectedDate,
         morning_status: (period === "morning" || period === "both") ? "present" : (newRecords[enrollment.student_id]?.morning_status || null),
         afternoon_status: (period === "afternoon" || period === "both") ? "present" : (newRecords[enrollment.student_id]?.afternoon_status || null),
@@ -280,6 +285,7 @@ export default function TeacherAttendancePage() {
         ...newRecords[enrollment.student_id],
         student_id: enrollment.student_id,
         class_id: selectedClass?.id || "",
+        session_id: currentSession?.id || "",
         date: selectedDate,
         morning_status: (period === "morning" || period === "both") ? "absent" : (newRecords[enrollment.student_id]?.morning_status || null),
         afternoon_status: (period === "afternoon" || period === "both") ? "absent" : (newRecords[enrollment.student_id]?.afternoon_status || null),
@@ -306,6 +312,7 @@ export default function TeacherAttendancePage() {
     const recordsToSave = Object.values(attendanceRecords).map(record => ({
       student_id: record.student_id,
       class_id: record.class_id,
+      session_id: record.session_id,
       date: record.date,
       morning_status: record.morning_status,
       afternoon_status: record.afternoon_status,
@@ -323,7 +330,7 @@ export default function TeacherAttendancePage() {
     const { error } = await supabase
       .from("attendance")
       .upsert(recordsToSave, {
-        onConflict: "student_id,class_id,date"
+        onConflict: "student_id,class_id,date,session_id"
       })
 
     if (error) {

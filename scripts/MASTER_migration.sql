@@ -708,6 +708,7 @@ CREATE TABLE IF NOT EXISTS public.attendance (
   id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id       UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
   class_id         UUID NOT NULL REFERENCES public.classes(id) ON DELETE CASCADE,
+  session_id       UUID NOT NULL REFERENCES public.academic_sessions(id) ON DELETE CASCADE,
   date             DATE NOT NULL,
   status           TEXT NOT NULL CHECK (status IN ('present','absent','late','excused')),
   morning_status   TEXT CHECK (morning_status IS NULL OR morning_status IN ('present','absent')),
@@ -716,7 +717,7 @@ CREATE TABLE IF NOT EXISTS public.attendance (
   marked_by        UUID NOT NULL REFERENCES public.users(id) ON DELETE SET NULL,
   created_at       TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at       TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  UNIQUE(student_id, class_id, date)
+  UNIQUE(student_id, class_id, date, session_id)
 );
 
 ALTER TABLE public.attendance ENABLE ROW LEVEL SECURITY;
