@@ -184,7 +184,7 @@ export default function StudentsPage() {
           <td>${i + 1}</td>
           <td>${s.full_name ?? "-"}</td>
           <td>${s.student_id ?? s.admission_number ?? "-"}</td>
-          <td>firststep123</td>
+          <td>hudson123</td>
         </tr>`
       )
       .join("")
