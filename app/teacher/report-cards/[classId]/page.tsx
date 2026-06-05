@@ -23,7 +23,7 @@ const TEMPLATE_A_CLASSES = [
 ]
 
 function getTemplateName(className: string): "A" | "B" {
-  return TEMPLATE_A_CLASSES.includes(className.trim().toLowerCase()) ? "A" : "B"
+  return TEMPLATE_A_CLASSES.includes(className.trim().toLowerCase()) ? "B" : "A"
 }
 
 function gradeFromScore(score: number): string {
