@@ -18,8 +18,8 @@ function formatPosition(pos: number): string {
 }
 
 const TEMPLATE_A_CLASSES = [
-  "Play Group", "Unbasic", "Nursery 1", "pre Nursery", "pre-kg",
-  "Nursery 1a", "Nursery 1b", "Unbasic 3", "kg 1b",
+  "play group", "unbasic", "nursery 1", "pre nursery", "pre-kg",
+  "nursery 1a", "nursery 1b", "unbasic 3", "kg 1b",
 ]
 
 function getTemplateName(className: string): "A" | "B" {
@@ -80,8 +80,9 @@ export default function ReportCardClassPage() {
       .eq("id", classId)
       .single()
     if (!classData) { setError("Class not found."); setLoading(false); return }
-
+    console.log("classname:", classData.class_name)
     const tmpl = getTemplateName(classData.class_name)
+    console.log(tmpl)
     setTemplate(tmpl)
 
     // Enrolled students - try new table first, fall back to old table
