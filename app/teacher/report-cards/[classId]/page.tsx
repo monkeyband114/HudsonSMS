@@ -18,7 +18,7 @@ function formatPosition(pos: number): string {
 }
 
 const TEMPLATE_A_CLASSES = [
-  "pre kindergarten", "pre-kindergarten", "pre kg", "pre-kg",
+  "Play Group", "Nursery 1", "pre kg", "pre-kg",
   "kindergarten 1a", "kindergarten 1b", "kg 1a", "kg 1b",
 ]
 
@@ -37,10 +37,10 @@ function gradeFromScore(score: number): string {
 function remarkFromGrade(grade: string): string {
   switch (grade) {
     case "Distinction": return "A"
-    case "Credit":      return "B"
-    case "Merit":       return "C"
-    case "Pass":        return "D"
-    default:            return "F"
+    case "Credit": return "B"
+    case "Merit": return "C"
+    case "Pass": return "D"
+    default: return "F"
   }
 }
 
@@ -86,7 +86,7 @@ export default function ReportCardClassPage() {
 
     // Enrolled students - try new table first, fall back to old table
     let enrollments: { student_id: string }[] | null = null
-    
+
     const { data: newEnrollments } = await supabase
       .from("student_enrollments_v2")
       .select("student_id")
@@ -103,7 +103,7 @@ export default function ReportCardClassPage() {
         .eq("class_id", classId)
         .eq("academic_session_id", session.id)
         .eq("status", "active")
-      
+
       enrollments = oldEnrollments
     }
 
@@ -282,7 +282,7 @@ export default function ReportCardClassPage() {
               <ChevronDown className="h-5 w-5 text-muted-foreground" />
             )}
           </button>
-          
+
           {showRanking && (() => {
             // Calculate rankings
             const rankedStudents = reportData.students
@@ -328,8 +328,8 @@ export default function ReportCardClassPage() {
                     </thead>
                     <tbody>
                       {rankedStudents.map((student, idx) => (
-                        <tr 
-                          key={student.studentId} 
+                        <tr
+                          key={student.studentId}
                           className={`border-b last:border-b-0 ${idx % 2 === 0 ? "bg-background" : "bg-muted/20"} ${student.position <= 3 ? "bg-amber-50/50" : ""}`}
                         >
                           <td className="px-4 py-2.5">
