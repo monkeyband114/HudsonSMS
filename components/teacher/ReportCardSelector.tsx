@@ -7,14 +7,8 @@ import type { ReportCardData } from "./types"
 
 // Classes that use the behavioral/skill-based Template A
 const TEMPLATE_A_CLASSES = [
-  "pre kindergarten",
-  "pre-kindergarten",
-  "pre kg",
-  "pre-kg",
-  "kindergarten 1a",
-  "kindergarten 1b",
-  "kg 1a",
-  "kg 1b",
+  "play group", "unbasic", "nursery 1", "pre nursery", "pre-kg",
+  "nursery 1a", "nursery 1b", "unbasic 3", "kg 1b",
 ]
 
 function normalise(name: string): string {
