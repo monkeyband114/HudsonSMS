@@ -30,7 +30,7 @@ export default async function TeacherLayout({
     redirect("/login?role=teacher")
   }
 
-  // Get user profile from unified users table
+  // Get user profile and check account status
   let { data: userProfile } = await supabase
     .from("users")
     .select("*")
@@ -59,6 +59,11 @@ export default async function TeacherLayout({
       .single()
     
     userProfile = createdProfile || newProfile as typeof userProfile
+  }
+
+  // Check if account is approved and active
+  if (userProfile?.account_status !== "active") {
+    redirect("/account-status")
   }
 
   return (
