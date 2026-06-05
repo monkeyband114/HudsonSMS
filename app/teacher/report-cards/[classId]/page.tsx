@@ -82,6 +82,7 @@ export default function ReportCardClassPage() {
     if (!classData) { setError("Class not found."); setLoading(false); return }
 
     const tmpl = getTemplateName(classData.class_name)
+    console.log(tmpl)
     setTemplate(tmpl)
 
     // Enrolled students - try new table first, fall back to old table
