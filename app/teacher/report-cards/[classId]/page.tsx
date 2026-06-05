@@ -18,7 +18,7 @@ function formatPosition(pos: number): string {
 }
 
 const TEMPLATE_A_CLASSES = [
-  "Play Group", "Nursery 1", "pre Nursery", "pre-kg",
+  "Play Group", "Unbasic", "Nursery 1", "pre Nursery", "pre-kg",
   "Nursery 1a", "Nursery 1b", "Unbasic 3", "kg 1b",
 ]
 
