@@ -18,8 +18,8 @@ function formatPosition(pos: number): string {
 }
 
 const TEMPLATE_A_CLASSES = [
-  "Play Group", "Nursery 1", "pre kg", "pre-kg",
-  "kindergarten 1a", "kindergarten 1b", "kg 1a", "kg 1b",
+  "Play Group", "Nursery 1", "pre Nursery", "pre-kg",
+  "Nursery 1a", "Nursery 1b", "kg 1a", "kg 1b",
 ]
 
 function getTemplateName(className: string): "A" | "B" {
