@@ -80,7 +80,7 @@ export default function ReportCardClassPage() {
       .eq("id", classId)
       .single()
     if (!classData) { setError("Class not found."); setLoading(false); return }
-
+    console.log("classname:", classData.class_name)
     const tmpl = getTemplateName(classData.class_name)
     console.log(tmpl)
     setTemplate(tmpl)
