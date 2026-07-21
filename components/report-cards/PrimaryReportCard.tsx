@@ -562,7 +562,7 @@ export default function PrimaryReportCard({
             <div className="flex items-center gap-4">
               <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-primary/20 bg-muted shrink-0">
                 <Image
-                  src="/images/schllogo.jpeg"
+                  src="/images/hudson-logo.png"
                   alt="School Logo"
                   width={64}
                   height={64}
