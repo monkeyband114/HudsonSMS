@@ -36,6 +36,7 @@ import {
   Calendar
 } from "lucide-react"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
+import { getMarkScheme } from "@/lib/gradingScheme"
 
 interface ClassData {
   id: string
@@ -106,6 +107,10 @@ export default function TeacherResultsPage() {
   const [saveMessage, setSaveMessage] = useState<{ type: "success" | "error"; text: string } | null>(null)
 
   const supabase = createClient()
+
+  // CA / exam maxima depend on the class: Basic 7-9 and Unbasic 2 are
+  // marked 15 / 15 / 70, every other class 20 / 20 / 60.
+  const markScheme = getMarkScheme(selectedClass?.class_name)
 
   useEffect(() => {
     fetchTeacherClasses()
@@ -307,18 +312,34 @@ export default function TeacherResultsPage() {
       })
     }
 
+    // Flag any stored mark that breaks this class's scheme — e.g. a CA of 18
+    // saved before Basic 7-9 / Unbasic 2 moved to a 15-mark CA. Starting from
+    // a fresh object also clears errors left over from the previous class.
+    const errors: Record<string, ScoreError> = {}
+    Object.values(records).forEach((r) => {
+      const rowErrors: ScoreError = {
+        ca1: validateScore(r.ca1, "ca1"),
+        ca2: validateScore(r.ca2, "ca2"),
+        exam: validateScore(r.exam, "exam"),
+      }
+      if (rowErrors.ca1 || rowErrors.ca2 || rowErrors.exam) errors[r.student_id] = rowErrors
+    })
+
     setScoreRecords(records)
+    setScoreErrors(errors)
     setHasUnsavedChanges(false)
   }
 
-  const validateScore = (value: number | null, type: "ca" | "exam"): string | undefined => {
+  const maxForField = (field: "ca1" | "ca2" | "exam"): number =>
+    field === "exam" ? markScheme.examMax
+      : field === "ca1" ? markScheme.ca1Max
+      : markScheme.ca2Max
+
+  const validateScore = (value: number | null, field: "ca1" | "ca2" | "exam"): string | undefined => {
     if (value === null || value === undefined) return undefined
     if (isNaN(value)) return "Must be a number"
-    if (type === "ca") {
-      if (value < 0 || value > 20) return "Must be 0-20"
-    } else {
-      if (value < 0 || value > 60) return "Must be 0-60"
-    }
+    const max = maxForField(field)
+    if (value < 0 || value > max) return `Must be 0-${max}`
     return undefined
   }
 
@@ -335,9 +356,8 @@ export default function TeacherResultsPage() {
     }))
 
     // Validate and set errors
-    const type = field === "exam" ? "exam" : "ca"
-    const error = validateScore(numValue, type)
-    
+    const error = validateScore(numValue, field)
+
     setScoreErrors(prev => ({
       ...prev,
       [studentId]: {
@@ -686,10 +706,10 @@ export default function TeacherResultsPage() {
             {/* Score Guide */}
             <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground bg-muted/30 p-3 rounded-lg">
               <span className="font-medium">Score Ranges:</span>
-              <Badge variant="outline">CA1: 0-20</Badge>
-              <Badge variant="outline">CA2: 0-20</Badge>
-              <Badge variant="outline">Exam: 0-60</Badge>
-              <Badge variant="outline">Total: 0-100</Badge>
+              <Badge variant="outline">CA1: 0-{markScheme.ca1Max}</Badge>
+              <Badge variant="outline">CA2: 0-{markScheme.ca2Max}</Badge>
+              <Badge variant="outline">Exam: 0-{markScheme.examMax}</Badge>
+              <Badge variant="outline">Total: 0-{markScheme.totalMax}</Badge>
             </div>
 
             {/* Search */}
@@ -728,9 +748,9 @@ export default function TeacherResultsPage() {
                       <TableHead className="w-[50px]">#</TableHead>
                       <TableHead>Student Name</TableHead>
                       <TableHead>Student ID</TableHead>
-                      <TableHead className="w-[120px] text-center">CA1 (0-20)</TableHead>
-                      <TableHead className="w-[120px] text-center">CA2 (0-20)</TableHead>
-                      <TableHead className="w-[120px] text-center">Exam (0-60)</TableHead>
+                      <TableHead className="w-[120px] text-center">CA1 (0-{markScheme.ca1Max})</TableHead>
+                      <TableHead className="w-[120px] text-center">CA2 (0-{markScheme.ca2Max})</TableHead>
+                      <TableHead className="w-[120px] text-center">Exam (0-{markScheme.examMax})</TableHead>
                       <TableHead className="w-[100px] text-center">Total</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -762,9 +782,9 @@ export default function TeacherResultsPage() {
                               <Input
                                 type="number"
                                 min="0"
-                                max="20"
+                                max={markScheme.ca1Max}
                                 step="0.5"
-                                placeholder="0-20"
+                                placeholder={`0-${markScheme.ca1Max}`}
                                 value={record.ca1 ?? ""}
                                 onChange={(e) => handleScoreChange(student.id, "ca1", e.target.value)}
                                 className={`w-full text-center ${errors.ca1 ? "border-red-500 focus-visible:ring-red-500" : ""}`}
@@ -779,9 +799,9 @@ export default function TeacherResultsPage() {
                               <Input
                                 type="number"
                                 min="0"
-                                max="20"
+                                max={markScheme.ca2Max}
                                 step="0.5"
-                                placeholder="0-20"
+                                placeholder={`0-${markScheme.ca2Max}`}
                                 value={record.ca2 ?? ""}
                                 onChange={(e) => handleScoreChange(student.id, "ca2", e.target.value)}
                                 className={`w-full text-center ${errors.ca2 ? "border-red-500 focus-visible:ring-red-500" : ""}`}
@@ -796,9 +816,9 @@ export default function TeacherResultsPage() {
                               <Input
                                 type="number"
                                 min="0"
-                                max="60"
+                                max={markScheme.examMax}
                                 step="0.5"
-                                placeholder="0-60"
+                                placeholder={`0-${markScheme.examMax}`}
                                 value={record.exam ?? ""}
                                 onChange={(e) => handleScoreChange(student.id, "exam", e.target.value)}
                                 className={`w-full text-center ${errors.exam ? "border-red-500 focus-visible:ring-red-500" : ""}`}
@@ -977,10 +997,10 @@ export default function TeacherResultsPage() {
                             <TableRow className="bg-muted/50">
                               <TableHead className="w-12">#</TableHead>
                               <TableHead>Student Name</TableHead>
-                              <TableHead className="text-center w-24">CA1 (20)</TableHead>
-                              <TableHead className="text-center w-24">CA2 (20)</TableHead>
-                              <TableHead className="text-center w-24">Exam (60)</TableHead>
-                              <TableHead className="text-center w-24">Total (100)</TableHead>
+                              <TableHead className="text-center w-24">CA1 ({markScheme.ca1Max})</TableHead>
+                              <TableHead className="text-center w-24">CA2 ({markScheme.ca2Max})</TableHead>
+                              <TableHead className="text-center w-24">Exam ({markScheme.examMax})</TableHead>
+                              <TableHead className="text-center w-24">Total ({markScheme.totalMax})</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>

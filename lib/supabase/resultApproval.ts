@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/client"
+import { generateHeadTeacherRemark as buildHeadTeacherRemark } from "@/lib/remarks"
 
 export type ApprovalStatus = "draft" | "pending_review" | "approved"
 
@@ -210,80 +211,18 @@ export interface RemarkInputs {
   teacherRemark: string | null
 }
 
+/**
+ * The head teacher voice lives in lib/remarks.ts alongside the class
+ * teacher voice, so the two can be kept deliberately different from one
+ * another. This wrapper keeps the existing RemarkInputs call signature.
+ */
 export function generateHeadTeacherRemark(inputs: RemarkInputs): string {
-  const { studentName, average, position, classSize, traitRatings, teacherRemark } = inputs
-  const firstName = studentName.split(" ")[0]
-  const avg = average ?? 0
-
-  let academicTone: string
-  let academicPhrase: string
-  if (avg >= 80) {
-    academicTone = "exceptional"
-    academicPhrase = `${firstName} has demonstrated an outstanding level of academic excellence this term, achieving an average of ${avg.toFixed(1)}%`
-  } else if (avg >= 70) {
-    academicTone = "commendable"
-    academicPhrase = `${firstName} has performed commendably this term with an average score of ${avg.toFixed(1)}%`
-  } else if (avg >= 60) {
-    academicTone = "satisfactory"
-    academicPhrase = `${firstName} has shown satisfactory academic progress this term, recording an average of ${avg.toFixed(1)}%`
-  } else if (avg >= 50) {
-    academicTone = "developing"
-    academicPhrase = `${firstName} has made reasonable effort this term with an average of ${avg.toFixed(1)}%, though there is room for improvement`
-  } else {
-    academicTone = "needs improvement"
-    academicPhrase = `${firstName} requires more dedicated academic effort, having recorded an average of ${avg.toFixed(1)}% this term`
-  }
-
-  let positionPhrase = ""
-  if (position && classSize > 0) {
-    if (position === 1) positionPhrase = `, finishing as the top student in the class`
-    else if (position <= 3) positionPhrase = `, placing ${getOrdinal(position)} in the class`
-    else if (position <= classSize / 2) positionPhrase = `, ranking ${getOrdinal(position)} out of ${classSize} students`
-    else positionPhrase = `, placing ${getOrdinal(position)} in a class of ${classSize} students`
-  }
-
-  let behaviourPhrase = ""
-  if (traitRatings && Object.keys(traitRatings).length > 0) {
-    const entries = Object.entries(traitRatings)
-    const avgTrait = entries.reduce((sum, [, v]) => sum + v, 0) / entries.length
-    const strongTraits = entries.filter(([, v]) => v >= 4).map(([k]) => k)
-    const weakTraits = entries.filter(([, v]) => v <= 2).map(([k]) => k)
-    if (avgTrait >= 4) {
-      behaviourPhrase = ` Behaviourally, ${firstName} exhibits excellent character, particularly in ${formatList(strongTraits.slice(0, 2))}.`
-    } else if (avgTrait >= 3) {
-      behaviourPhrase = ` ${firstName} displays good conduct and a cooperative attitude towards school activities.`
-      if (weakTraits.length) behaviourPhrase += ` Further attention is encouraged in ${formatList(weakTraits.slice(0, 2))}.`
-    } else {
-      behaviourPhrase = ` ${firstName} is encouraged to work on behavioural development, especially regarding ${formatList(weakTraits.slice(0, 2))}.`
-    }
-  }
-
-  let closing: string
-  if (academicTone === "exceptional") {
-    closing = `We are proud of ${firstName}'s achievements and encourage continued hard work and excellence next term.`
-  } else if (academicTone === "commendable") {
-    closing = `We commend ${firstName}'s efforts and look forward to even greater performance in the coming term.`
-  } else if (academicTone === "satisfactory") {
-    closing = `We encourage ${firstName} to push further and unlock full academic potential next term.`
-  } else {
-    closing = `We urge ${firstName} to dedicate more time to studies and approach the next term with greater focus and determination.`
-  }
-
-  const teacherRef = teacherRemark && teacherRemark.trim().length > 10
-    ? ` The class teacher's assessment has been duly noted.`
-    : ""
-
-  return `${academicPhrase}${positionPhrase}.${behaviourPhrase}${teacherRef} ${closing}`
-}
-
-function getOrdinal(n: number): string {
-  const s = ["th", "st", "nd", "rd"]
-  const v = n % 100
-  return n + (s[(v - 20) % 10] || s[v] || s[0])
-}
-
-function formatList(items: string[]): string {
-  if (!items.length) return ""
-  if (items.length === 1) return items[0]
-  return items.slice(0, -1).join(", ") + " and " + items[items.length - 1]
+  return buildHeadTeacherRemark({
+    studentName: inputs.studentName,
+    average: inputs.average ?? 0,
+    traitRatings: inputs.traitRatings,
+    position: inputs.position,
+    classSize: inputs.classSize,
+    teacherRemark: inputs.teacherRemark,
+  })
 }

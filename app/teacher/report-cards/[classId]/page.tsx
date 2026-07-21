@@ -8,14 +8,11 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import ReportCardSelector from "@/components/teacher/ReportCardSelector"
 import type { ReportCardData, StudentScore, SubjectScore } from "@/components/teacher/types"
-import type { PrimaryReportCardRow } from "@/lib/supabase/reportCard"
-
-// Helper to format position with ordinal suffix
-function formatPosition(pos: number): string {
-  const suffixes = ["th", "st", "nd", "rd"]
-  const v = pos % 100
-  return pos + (suffixes[(v - 20) % 10] || suffixes[v] || suffixes[0])
-}
+import {
+  computeClassPositions,
+  formatOrdinal,
+  type PrimaryReportCardRow,
+} from "@/lib/supabase/reportCard"
 
 const TEMPLATE_A_CLASSES = [
   "play group", "unbasic", "nursery 1", "pre nursery", "pre-kg",
@@ -285,35 +282,19 @@ export default function ReportCardClassPage() {
           </button>
 
           {showRanking && (() => {
-            // Calculate rankings
+            // Calculate rankings — same helper the report card itself uses,
+            // so the table and each child's printed position always agree.
+            const { positions, averages } = computeClassPositions(reportData.students)
             const rankedStudents = reportData.students
-              .map((student) => {
-                const filledScores = student.scores.filter(
-                  (s) => s.ca1 !== null && s.ca2 !== null && s.exam !== null && s.total !== null
-                )
-                const totalAchieved = filledScores.reduce((sum, s) => sum + (s.total ?? 0), 0)
-                const averageScore = filledScores.length > 0
-                  ? Math.round((totalAchieved / filledScores.length) * 100) / 100
-                  : 0
-                return {
-                  studentId: student.studentId,
-                  studentName: student.studentName,
-                  admissionNumber: student.admissionNumber,
-                  averageScore,
-                  hasScores: filledScores.length > 0,
-                }
-              })
+              .map((student) => ({
+                studentId: student.studentId,
+                studentName: student.studentName,
+                admissionNumber: student.admissionNumber,
+                averageScore: averages[student.studentId] ?? 0,
+                hasScores: averages[student.studentId] !== undefined,
+                position: positions[student.studentId] ?? null,
+              }))
               .sort((a, b) => b.averageScore - a.averageScore)
-              .map((student, index, arr) => {
-                // Handle tied positions
-                let position = index + 1
-                if (index > 0 && student.averageScore === arr[index - 1].averageScore) {
-                  // Find the first student with this score
-                  const firstWithScore = arr.findIndex((s) => s.averageScore === student.averageScore)
-                  position = firstWithScore + 1
-                }
-                return { ...student, position }
-              })
 
             return (
               <div className="border-t">
@@ -331,15 +312,15 @@ export default function ReportCardClassPage() {
                       {rankedStudents.map((student, idx) => (
                         <tr
                           key={student.studentId}
-                          className={`border-b last:border-b-0 ${idx % 2 === 0 ? "bg-background" : "bg-muted/20"} ${student.position <= 3 ? "bg-amber-50/50" : ""}`}
+                          className={`border-b last:border-b-0 ${idx % 2 === 0 ? "bg-background" : "bg-muted/20"} ${student.position !== null && student.position <= 3 ? "bg-amber-50/50" : ""}`}
                         >
                           <td className="px-4 py-2.5">
                             <div className="flex items-center gap-2">
                               {student.position === 1 && <Trophy className="h-4 w-4 text-amber-500" />}
                               {student.position === 2 && <Trophy className="h-4 w-4 text-slate-400" />}
                               {student.position === 3 && <Trophy className="h-4 w-4 text-amber-700" />}
-                              <span className={`font-semibold ${student.position <= 3 ? "text-amber-700" : "text-foreground"}`}>
-                                {formatPosition(student.position)}
+                              <span className={`font-semibold ${student.position !== null && student.position <= 3 ? "text-amber-700" : "text-foreground"}`}>
+                                {student.position !== null ? formatOrdinal(student.position) : "—"}
                               </span>
                             </div>
                           </td>

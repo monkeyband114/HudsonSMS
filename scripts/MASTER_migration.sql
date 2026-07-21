@@ -791,9 +791,12 @@ CREATE TABLE IF NOT EXISTS public.student_scores (
   class_id             UUID NOT NULL REFERENCES public.classes(id) ON DELETE CASCADE,
   academic_session_id  UUID NOT NULL REFERENCES public.academic_sessions(id) ON DELETE CASCADE,
   term                 TEXT NOT NULL CHECK (term IN ('First','Second','Third')),
+  -- Bounds cover both mark schemes: standard classes 20/20/60,
+  -- Basic 7-9 and Unbasic 2 15/15/70. Per-class maxima are enforced
+  -- in the UI (lib/gradingScheme.ts).
   ca1                  DECIMAL(4,1) CHECK (ca1 >= 0 AND ca1 <= 20),
   ca2                  DECIMAL(4,1) CHECK (ca2 >= 0 AND ca2 <= 20),
-  exam                 DECIMAL(4,1) CHECK (exam >= 0 AND exam <= 60),
+  exam                 DECIMAL(4,1) CHECK (exam >= 0 AND exam <= 70),
   entered_by           UUID REFERENCES public.users(id) ON DELETE SET NULL,
   is_finalized         BOOLEAN DEFAULT FALSE,
   is_approved          BOOLEAN DEFAULT FALSE,

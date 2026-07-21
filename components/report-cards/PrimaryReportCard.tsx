@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef, useCallback } from "react"
+import { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import Image from "next/image"
 import { createClient } from "@/lib/supabase/client"
 import {
@@ -11,8 +11,10 @@ import {
   type ReportStatus,
   getGrade,
   getRemark,
-  getClassPosition,
+  computeClassPositions,
+  formatOrdinal,
   generateTeacherRemark,
+  REMARK_WORD_LIMIT,
   upsertStudentReportCard,
   markReportPendingReview,
   updateClassReportConfig,
@@ -39,6 +41,7 @@ import {
 } from "lucide-react"
 import PrintableReportCard from "@/components/report-cards/PrintableReportCard"
 import type { PrintReportData } from "@/components/report-cards/PrintableReportCard"
+import { getMarkScheme } from "@/lib/gradingScheme"
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -123,6 +126,9 @@ export default function PrimaryReportCard({
   initialNextTerm,
   initialFees,
 }: Props) {
+  // Basic 7-9 / Unbasic 2 are marked 15 / 15 / 70; all other classes 20 / 20 / 60.
+  const markScheme = getMarkScheme(className)
+
   const [currentIndex, setCurrentIndex] = useState(0)
   const [saving, setSaving] = useState(false)
   const [saveMsg, setSaveMsg] = useState<string | null>(null)
@@ -166,6 +172,12 @@ export default function PrimaryReportCard({
     setStatuses(st)
   }, [students])
 
+  // ── Class ranking (highest average = 1st position) ───────────────────────
+  const { positions, totalRanked } = useMemo(
+    () => computeClassPositions(students),
+    [students]
+  )
+
   const student = students[currentIndex]
   if (!student) return null
 
@@ -187,8 +199,27 @@ export default function PrimaryReportCard({
     ? Math.round(totalAchieved / student.scores.length)
     : 0
 
+  // Position in class by average score (1st = highest). null when unranked.
+  const classPosition = positions[sid] ?? null
+
   // ── Auto-generate remark ─────────────────────────────────────────────────
-  const autoRemark = generateTeacherRemark(averageScore, traitRatings[sid] ?? {}, student.studentName)
+  // Strongest / weakest subject give the remark something specific to say.
+  const scoredSubjects = student.scores.filter((s) => s.total !== null)
+  const rankedSubjects = [...scoredSubjects].sort((a, b) => (b.total ?? 0) - (a.total ?? 0))
+  const bestSubject = rankedSubjects[0]?.subjectName ?? null
+  const lowestSubject = rankedSubjects[rankedSubjects.length - 1]?.subjectName ?? null
+  // With one subject — or a flat set of scores — best and weakest collide.
+  const weakestSubject = lowestSubject && lowestSubject !== bestSubject ? lowestSubject : null
+
+  const autoRemark = generateTeacherRemark({
+    studentName: student.studentName,
+    average: averageScore,
+    traitRatings: traitRatings[sid] ?? {},
+    bestSubject,
+    weakestSubject,
+    position: classPosition,
+    classSize: totalRanked,
+  })
 
   function handleAutoRemark() {
     setTeacherRemark((prev) => ({ ...prev, [sid]: autoRemark }))
@@ -403,6 +434,8 @@ export default function PrimaryReportCard({
           term,
           attendance:       attendancePresent[sid] ? Number(attendancePresent[sid]) : undefined,
           totalStudents,
+          position:         classPosition,
+          totalRanked,
   nextTermBegins:   nextTermBegins || undefined,
   nextTermFees:     nextTermFees || undefined,
   teacherRemark:    teacherRemark[sid] || undefined,
@@ -578,10 +611,10 @@ export default function PrimaryReportCard({
               <thead>
                 <tr className="bg-muted/60 border-b">
                   <th className="text-left px-3 py-2 font-semibold">Subject</th>
-                  <th className="text-center px-3 py-2 font-semibold">1st CA<br /><span className="text-xs font-normal text-muted-foreground">(20)</span></th>
-                  <th className="text-center px-3 py-2 font-semibold">2nd CA<br /><span className="text-xs font-normal text-muted-foreground">(20)</span></th>
-                  <th className="text-center px-3 py-2 font-semibold">Exam<br /><span className="text-xs font-normal text-muted-foreground">(60)</span></th>
-                  <th className="text-center px-3 py-2 font-semibold">Total<br /><span className="text-xs font-normal text-muted-foreground">(100)</span></th>
+                  <th className="text-center px-3 py-2 font-semibold">1st CA<br /><span className="text-xs font-normal text-muted-foreground">({markScheme.ca1Max})</span></th>
+                  <th className="text-center px-3 py-2 font-semibold">2nd CA<br /><span className="text-xs font-normal text-muted-foreground">({markScheme.ca2Max})</span></th>
+                  <th className="text-center px-3 py-2 font-semibold">Exam<br /><span className="text-xs font-normal text-muted-foreground">({markScheme.examMax})</span></th>
+                  <th className="text-center px-3 py-2 font-semibold">Total<br /><span className="text-xs font-normal text-muted-foreground">({markScheme.totalMax})</span></th>
                   <th className="text-center px-3 py-2 font-semibold">Avg</th>
                   <th className="text-center px-3 py-2 font-semibold">Grade</th>
                   <th className="text-left px-3 py-2 font-semibold">Remark</th>
@@ -620,7 +653,7 @@ export default function PrimaryReportCard({
           </div>
 
           {/* ── 3. SUMMARY ── */}
-          <div className="mt-4 grid grid-cols-3 gap-3">
+          <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="rounded-lg border bg-muted/30 px-4 py-3 text-center">
               <p className="text-xs text-muted-foreground uppercase tracking-wide">Total Score</p>
               <p className="text-lg font-bold text-foreground mt-0.5">
@@ -630,6 +663,15 @@ export default function PrimaryReportCard({
             <div className="rounded-lg border bg-muted/30 px-4 py-3 text-center">
               <p className="text-xs text-muted-foreground uppercase tracking-wide">Average</p>
               <p className="text-lg font-bold text-foreground mt-0.5">{allScoresFilled ? `${averageScore}%` : "—"}</p>
+            </div>
+            <div className="rounded-lg border bg-muted/30 px-4 py-3 text-center">
+              <p className="text-xs text-muted-foreground uppercase tracking-wide">Position</p>
+              <p className="text-lg font-bold text-foreground mt-0.5">
+                {classPosition !== null ? formatOrdinal(classPosition) : "—"}
+              </p>
+              {classPosition !== null && (
+                <p className="text-[10px] text-muted-foreground -mt-0.5">out of {totalRanked}</p>
+              )}
             </div>
             <div className="rounded-lg border bg-muted/30 px-4 py-3 text-center">
               <p className="text-xs text-muted-foreground uppercase tracking-wide">Grade</p>
@@ -754,9 +796,10 @@ export default function PrimaryReportCard({
               )}
               {!isLocked && (() => {
                 const wordCount = (teacherRemark[sid] ?? "").trim().split(/\s+/).filter(Boolean).length
+                const over = wordCount > REMARK_WORD_LIMIT
                 return (
-                  <p className={`text-xs text-right ${wordCount > 50 ? "text-destructive font-medium" : "text-muted-foreground"}`}>
-                    {wordCount} / 50 words {wordCount > 50 ? "— please shorten" : ""}
+                  <p className={`text-xs text-right ${over ? "text-destructive font-medium" : "text-muted-foreground"}`}>
+                    {wordCount} / {REMARK_WORD_LIMIT} words {over ? "— please shorten" : ""}
                   </p>
                 )
               })()}

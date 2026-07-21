@@ -187,52 +187,62 @@ export function getRemark(total: number): string {
   return "F"
 }
 
-export function getClassPosition(avg: number): string {
-  return getGrade(avg)
+// ─── Class position / ranking ──────────────────────────────────────────────
+
+// Lives in lib/format.ts so the remark generators can use it without
+// pulling the Supabase client into their module graph. Re-exported here
+// because existing call sites import it from this module.
+export { formatOrdinal } from "@/lib/format"
+
+interface RankableStudent {
+  studentId: string
+  scores: { total: number | null }[]
 }
 
-export function generateTeacherRemark(
-  avg: number,
-  traits: TraitRatings,
-  studentName: string
-): string {
-  const firstName = studentName.split(" ")[0]
+export interface ClassRanking {
+  /** studentId → position (1 = highest average). Only students with scores appear. */
+  positions: Record<string, number>
+  /** studentId → average across subjects that have a score. */
+  averages: Record<string, number>
+  /** How many students were ranked (i.e. had at least one score). */
+  totalRanked: number
+}
 
-  const traitEntries = Object.entries(traits).filter(([, v]) => v !== undefined && v !== null) as [string, number][]
-  const avgTrait = traitEntries.length > 0
-    ? traitEntries.reduce((sum, [, v]) => sum + v, 0) / traitEntries.length
-    : 3
-  const strongTraits = traitEntries.filter(([, v]) => v >= 4).map(([k]) => k)
-  const weakTraits = traitEntries.filter(([, v]) => v <= 2).map(([k]) => k)
+/**
+ * Ranks a class by average score. Highest average = 1st position.
+ * Students who tie share the same position (1, 2, 2, 4 — competition ranking).
+ * Students with no scores at all are left out of `positions`.
+ */
+export function computeClassPositions(students: RankableStudent[]): ClassRanking {
+  const rows = students.map((s) => {
+    const filled = s.scores.filter((x) => x.total !== null)
+    const average = filled.length > 0
+      ? Math.round((filled.reduce((sum, x) => sum + (x.total ?? 0), 0) / filled.length) * 100) / 100
+      : null
+    return { studentId: s.studentId, average }
+  })
 
-  // Academic phrase (short)
-  let academic: string
-  if (avg >= 80) academic = `${firstName} excelled academically this term with an average of ${avg}%.`
-  else if (avg >= 70) academic = `${firstName} performed very well, scoring an average of ${avg}% this term.`
-  else if (avg >= 60) academic = `${firstName} showed good academic progress with an average of ${avg}%.`
-  else if (avg >= 50) academic = `${firstName} made reasonable effort, achieving ${avg}% this term.`
-  else academic = `${firstName} needs to work harder; average score was ${avg}% this term.`
-
-  // Behaviour phrase (short)
-  let behaviour: string
-  if (avgTrait >= 4) {
-    const highlight = strongTraits.length ? ` Notably strong in ${strongTraits.slice(0, 2).join(" and ")}.` : ""
-    behaviour = `Demonstrates excellent conduct and character.${highlight}`
-  } else if (avgTrait >= 3) {
-    behaviour = weakTraits.length
-      ? `Good conduct overall; encouraged to improve in ${weakTraits.slice(0, 2).join(" and ")}.`
-      : "Shows good conduct and cooperative attitude."
-  } else {
-    behaviour = weakTraits.length
-      ? `Needs significant improvement in ${weakTraits.slice(0, 2).join(" and ")}.`
-      : "Behaviour requires consistent improvement."
+  const averages: Record<string, number> = {}
+  for (const r of rows) {
+    if (r.average !== null) averages[r.studentId] = r.average
   }
 
-  // Closing (short)
-  const closing = avg >= 70 ? "Keep up the great work!" : "We look forward to better performance next term."
+  const ranked = rows
+    .filter((r): r is { studentId: string; average: number } => r.average !== null)
+    .sort((a, b) => b.average - a.average)
 
-  const full = `${academic} ${behaviour} ${closing}`
-  // Enforce 50-word limit
-  const words = full.split(/\s+/)
-  return words.length <= 50 ? full : words.slice(0, 50).join(" ") + "..."
+  const positions: Record<string, number> = {}
+  ranked.forEach((r, i) => {
+    positions[r.studentId] =
+      i > 0 && r.average === ranked[i - 1].average
+        ? positions[ranked[i - 1].studentId]
+        : i + 1
+  })
+
+  return { positions, averages, totalRanked: ranked.length }
 }
+
+// Remark generation lives in lib/remarks.ts — both the class teacher and
+// head teacher voices are defined together there so they can be kept
+// deliberately distinct from one another.
+export { generateTeacherRemark, REMARK_WORD_LIMIT } from "@/lib/remarks"

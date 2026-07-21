@@ -15,6 +15,8 @@
  */
 
 import Image from "next/image"
+import { formatOrdinal } from "@/lib/supabase/reportCard"
+import { getMarkScheme } from "@/lib/gradingScheme"
 
 // ── Grade helpers ─────────────────────────────────────────────────────────────
 
@@ -56,6 +58,10 @@ export interface PrintReportData {
   term:              string
   attendance?:       number | string | null
   totalStudents?:    number | null
+  /** Position in class by average score — 1 = highest average. */
+  position?:         number | null
+  /** How many students were ranked, for the "out of N" caption. */
+  totalRanked?:      number | null
   nextTermBegins?:   string | null
   nextTermFees?:     string | null
   teacherRemark?:    string | null
@@ -136,9 +142,12 @@ const RATING_KEY = [
 export default function PrintableReportCard({ data }: { data: PrintReportData }) {
   const { scores, traitRatings } = data
 
+  // Basic 7-9 / Unbasic 2 are marked 15 / 15 / 70; all other classes 20 / 20 / 60.
+  const markScheme = getMarkScheme(data.className)
+
   const filledScores  = scores.filter((s) => s.total !== null)
   const totalAchieved = filledScores.reduce((a, s) => a + (s.total ?? 0), 0)
-  const totalPossible = filledScores.length * 100
+  const totalPossible = filledScores.length * markScheme.totalMax
   const averageScore  = filledScores.length > 0 ? Math.round(totalAchieved / filledScores.length) : 0
   const overallGrade  = getGradePrint(averageScore)
 
@@ -232,10 +241,10 @@ export default function PrintableReportCard({ data }: { data: PrintReportData })
           <thead>
             <tr className="prc-thead-row">
               <th className="prc-th prc-th-left">Subject</th>
-              <th className="prc-th">1st CA (20)</th>
-              <th className="prc-th">2nd CA (20)</th>
-              <th className="prc-th">Exam (60)</th>
-              <th className="prc-th">Total (100)</th>
+              <th className="prc-th">1st CA ({markScheme.ca1Max})</th>
+              <th className="prc-th">2nd CA ({markScheme.ca2Max})</th>
+              <th className="prc-th">Exam ({markScheme.examMax})</th>
+              <th className="prc-th">Total ({markScheme.totalMax})</th>
               <th className="prc-th">Grade</th>
               <th className="prc-th prc-th-left">Remark</th>
             </tr>
@@ -269,6 +278,15 @@ export default function PrintableReportCard({ data }: { data: PrintReportData })
             <span className="prc-summary-label">Average</span>
             <span className="prc-summary-value">{averageScore}%</span>
           </div>
+          {data.position != null && (
+            <div className="prc-summary-cell">
+              <span className="prc-summary-label">Position in Class</span>
+              <span className="prc-summary-value">{formatOrdinal(data.position)}</span>
+              {data.totalRanked != null && (
+                <span className="prc-summary-sub">out of {data.totalRanked}</span>
+              )}
+            </div>
+          )}
           <div className="prc-summary-cell">
             <span className="prc-summary-label">Overall Grade</span>
             <span className="prc-summary-value">{overallGrade}</span>
@@ -418,6 +436,7 @@ export default function PrintableReportCard({ data }: { data: PrintReportData })
         .prc-summary-cell { flex: 1; border: 1px solid #A8D9D9; background: #E8F5F5; border-radius: 6px; padding: 8px 12px; text-align: center; }
         .prc-summary-label { display: block; font-size: 9px; text-transform: uppercase; letter-spacing: 0.8px; color: #64748b; }
         .prc-summary-value { display: block; font-size: 15px; font-weight: 800; color: #0F2B4D; margin-top: 2px; }
+        .prc-summary-sub { display: block; font-size: 9px; color: #64748b; }
 
         /* Key */
         .prc-key { margin-top: 8px; font-size: 10px; color: #64748b; }
@@ -471,6 +490,7 @@ export default function PrintableReportCard({ data }: { data: PrintReportData })
           .prc-summary-cell { padding: 5px 8px; }
           .prc-summary-value { font-size: 12px; }
           .prc-summary-label { font-size: 8px; }
+          .prc-summary-sub   { font-size: 7.5px; }
           .prc-key         { margin-top: 5px; font-size: 9px; }
           .prc-trait-row   { padding: 3px 7px; }
           .prc-trait-dot   { width: 18px; height: 18px; font-size: 9px; }
