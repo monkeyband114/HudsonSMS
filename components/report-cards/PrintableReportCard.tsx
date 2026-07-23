@@ -17,6 +17,7 @@
 import Image from "next/image"
 import { formatOrdinal } from "@/lib/supabase/reportCard"
 import { getMarkScheme } from "@/lib/gradingScheme"
+import { SCHOOL_NAME, SCHOOL_ADDRESS } from "@/lib/school"
 
 // ── Grade helpers ─────────────────────────────────────────────────────────────
 
@@ -167,8 +168,8 @@ export default function PrintableReportCard({ data }: { data: PrintReportData })
             />
           </div>
           <div className="prc-school-info">
-            <h1 className="prc-school-name">Hudson Group of Schools</h1>
-            <p className="prc-school-address">Building Excellence Through Education</p>
+            <h1 className="prc-school-name">{SCHOOL_NAME}</h1>
+            <p className="prc-school-address">{SCHOOL_ADDRESS}</p>
             <p className="prc-school-motto">Motto: Hard Work is the Secret of Success</p>
             <p className="prc-card-title">ACADEMIC PROGRESS REPORT CARD</p>
           </div>

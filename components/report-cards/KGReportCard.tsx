@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Loader2, Save } from "lucide-react"
 import type { KGAssessment, KGRating, StudentScore, ReportCardData } from "@/components/teacher/types"
+import { SCHOOL_NAME, SCHOOL_ADDRESS } from "@/lib/school"
 
 // EXACT REPLICA OF THE PHYSICAL CARD IN THE IMAGE
 const LEFT_SECTIONS = [
@@ -258,8 +259,9 @@ export default function KGReportCard({ student, data }: KGReportCardProps) {
         {/* Header */}
         <div className="text-center border-b pb-4">
           <h1 className="text-xl font-bold text-foreground uppercase">
-            Hudson Group of Schools, Orerokpe
+            {SCHOOL_NAME}
           </h1>
+          <p className="text-xs text-muted-foreground mt-1">{SCHOOL_ADDRESS}</p>
           <p className="text-sm text-muted-foreground mt-1">Progress Report From</p>
         </div>
 

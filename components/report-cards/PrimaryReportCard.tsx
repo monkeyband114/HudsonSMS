@@ -42,6 +42,7 @@ import {
 import PrintableReportCard from "@/components/report-cards/PrintableReportCard";
 import type { PrintReportData } from "@/components/report-cards/PrintableReportCard";
 import { getMarkScheme } from "@/lib/gradingScheme";
+import { SCHOOL_NAME, SCHOOL_ADDRESS } from "@/lib/school";
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -571,11 +572,10 @@ export default function PrimaryReportCard({
               </div>
               <div>
                 <h1 className="text-lg font-extrabold uppercase tracking-wide text-foreground leading-tight">
-                  Hudson Group of Schools
+                  {SCHOOL_NAME}
                 </h1>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  No .4 Guddeh Street, Ungwan makama , oppositeNNPCquarters,
-                  Kaduna
+                  {SCHOOL_ADDRESS}
                 </p>
                 <p className="text-xs font-semibold text-primary mt-0.5 uppercase tracking-wide">
                   Progress Report Card

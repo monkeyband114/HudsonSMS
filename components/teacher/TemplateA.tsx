@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Printer } from "lucide-react"
 import type { ReportCardData, StudentScore } from "./types"
+import { SCHOOL_ADDRESS } from "@/lib/school"
 
 // Behavioral domains for Template A (Pre-K / KG)
 const BEHAVIORAL_DOMAINS = [
@@ -132,6 +133,7 @@ function SingleTemplateA({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-lg font-bold">{data.schoolName}</h2>
+            <p className="text-xs opacity-80">{SCHOOL_ADDRESS}</p>
             <p className="text-sm opacity-80">Early Childhood Report Card</p>
           </div>
           <div className="text-right text-sm opacity-90">
