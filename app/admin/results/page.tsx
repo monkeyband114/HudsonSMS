@@ -7,6 +7,7 @@ import {
   fetchApprovedReportCards,
   type PendingReportCard,
 } from "@/lib/supabase/resultApproval"
+import { rankFromScoreRows } from "@/lib/ranking"
 import ResultApprovalPanel from "@/components/admin/ResultApprovalPanel"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -45,6 +46,8 @@ export default function AdminResultsPage() {
   const [loading, setLoading] = useState(true)
   const [selectedCard, setSelectedCard] = useState<PendingReportCard | null>(null)
   const [classSize, setClassSize] = useState(0)
+  const [position, setPosition] = useState<number | null>(null)
+  const [totalRanked, setTotalRanked] = useState<number | null>(null)
   const [search, setSearch] = useState("")
   const [tab, setTab] = useState("pending")
   const [allSessions, setAllSessions] = useState<Session[]>([])
@@ -75,35 +78,52 @@ export default function AdminResultsPage() {
     loadData()
   }, [loadData])
 
-  // Fetch class size when a card is selected
+  // Fetch class size + class ranking when a card is selected
   useEffect(() => {
     if (!selectedCard) return
     const supabase = createClient()
     const sessionId = selectedCard.academic_session_id || selectedCard.session_id
-    
+    const card = selectedCard
+
     // Try new table first, fall back to old table
     const fetchClassSize = async () => {
       const { count: newCount } = await supabase
         .from("student_enrollments_v2")
         .select("id", { count: "exact", head: true })
-        .eq("class_id", selectedCard.class_id)
+        .eq("class_id", card.class_id)
         .eq("session_id", sessionId)
-      
+
       if (newCount && newCount > 0) {
         setClassSize(newCount)
       } else {
         const { count: oldCount } = await supabase
           .from("student_enrollments")
           .select("id", { count: "exact", head: true })
-          .eq("class_id", selectedCard.class_id)
+          .eq("class_id", card.class_id)
           .eq("academic_session_id", sessionId)
           .eq("status", "active")
-        
+
         setClassSize(oldCount ?? 0)
       }
     }
-    
+
+    // Rank the whole class the same way the teacher editor does, so the
+    // position shown on the report card matches theirs exactly.
+    const fetchRanking = async () => {
+      setPosition(null)
+      setTotalRanked(null)
+      const { data: classScores } = await supabase
+        .from("student_scores")
+        .select("student_id, ca1, ca2, exam")
+        .eq("class_id", card.class_id)
+        .eq("academic_session_id", sessionId)
+      const ranking = rankFromScoreRows(classScores ?? [])
+      setPosition(ranking.positions[card.student_id] ?? null)
+      setTotalRanked(ranking.totalRanked || null)
+    }
+
     fetchClassSize()
+    fetchRanking()
   }, [selectedCard])
 
   const handleApproved = (cardId: string) => {
@@ -167,6 +187,8 @@ export default function AdminResultsPage() {
         <ResultApprovalPanel
           card={selectedCard}
           classSize={classSize}
+          position={position}
+          totalRanked={totalRanked}
           onApproved={handleApproved}
           onRejected={handleRejected}
         />

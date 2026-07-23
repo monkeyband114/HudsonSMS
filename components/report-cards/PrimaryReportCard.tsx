@@ -574,7 +574,7 @@ export default function PrimaryReportCard({
                   Hudson Group of Schools
                 </h1>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  No .4 Guddeh Street, Ungwamakama, opposite NMPC quarters,
+                  No .4 Guddeh Street, Ungwan makama , oppositeNNPCquarters,
                   Kaduna
                 </p>
                 <p className="text-xs font-semibold text-primary mt-0.5 uppercase tracking-wide">

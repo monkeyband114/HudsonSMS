@@ -189,58 +189,16 @@ export function getRemark(total: number): string {
 
 // ─── Class position / ranking ──────────────────────────────────────────────
 
-// Lives in lib/format.ts so the remark generators can use it without
-// pulling the Supabase client into their module graph. Re-exported here
-// because existing call sites import it from this module.
+// formatOrdinal lives in lib/format.ts and the ranking functions in
+// lib/ranking.ts — both kept free of the Supabase client so server routes
+// and the remark generators can use them. Re-exported here because existing
+// call sites import them from this module.
 export { formatOrdinal } from "@/lib/format"
-
-interface RankableStudent {
-  studentId: string
-  scores: { total: number | null }[]
-}
-
-export interface ClassRanking {
-  /** studentId → position (1 = highest average). Only students with scores appear. */
-  positions: Record<string, number>
-  /** studentId → average across subjects that have a score. */
-  averages: Record<string, number>
-  /** How many students were ranked (i.e. had at least one score). */
-  totalRanked: number
-}
-
-/**
- * Ranks a class by average score. Highest average = 1st position.
- * Students who tie share the same position (1, 2, 2, 4 — competition ranking).
- * Students with no scores at all are left out of `positions`.
- */
-export function computeClassPositions(students: RankableStudent[]): ClassRanking {
-  const rows = students.map((s) => {
-    const filled = s.scores.filter((x) => x.total !== null)
-    const average = filled.length > 0
-      ? Math.round((filled.reduce((sum, x) => sum + (x.total ?? 0), 0) / filled.length) * 100) / 100
-      : null
-    return { studentId: s.studentId, average }
-  })
-
-  const averages: Record<string, number> = {}
-  for (const r of rows) {
-    if (r.average !== null) averages[r.studentId] = r.average
-  }
-
-  const ranked = rows
-    .filter((r): r is { studentId: string; average: number } => r.average !== null)
-    .sort((a, b) => b.average - a.average)
-
-  const positions: Record<string, number> = {}
-  ranked.forEach((r, i) => {
-    positions[r.studentId] =
-      i > 0 && r.average === ranked[i - 1].average
-        ? positions[ranked[i - 1].studentId]
-        : i + 1
-  })
-
-  return { positions, averages, totalRanked: ranked.length }
-}
+export {
+  computeClassPositions,
+  rankFromScoreRows,
+  type ClassRanking,
+} from "@/lib/ranking"
 
 // Remark generation lives in lib/remarks.ts — both the class teacher and
 // head teacher voices are defined together there so they can be kept

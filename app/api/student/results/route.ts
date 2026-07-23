@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js"
 import { NextResponse } from "next/server"
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
+import { rankFromScoreRows } from "@/lib/ranking"
 
 export async function GET() {
   try {
@@ -111,6 +112,22 @@ export async function GET() {
           .eq("class_id", card.class_id)
           .eq("academic_session_id", card.academic_session_id)
 
+        // Fetch every student's scores for this class + session so we can rank.
+        // Filtered to class subjects (when known) and computed the same way the
+        // teacher editor does, so the position shown here matches theirs.
+        let classScoresQuery = supabase
+          .from("student_scores")
+          .select("student_id, ca1, ca2, exam")
+          .eq("class_id", card.class_id)
+          .eq("academic_session_id", card.academic_session_id)
+        if (allSubjectIds.length > 0) {
+          classScoresQuery = classScoresQuery.in("subject_id", allSubjectIds)
+        }
+        const { data: classScores } = await classScoresQuery
+        const ranking = rankFromScoreRows(classScores ?? [])
+        const position = ranking.positions[studentId] ?? null
+        const totalRanked = ranking.totalRanked || null
+
         // Build subject name map for all subjects in the class
         const subjectIds = allSubjectIds.length > 0 ? allSubjectIds : (scores ?? []).map((s: any) => s.subject_id).filter(Boolean)
         const { data: subjectRows } = subjectIds.length > 0
@@ -164,7 +181,8 @@ export async function GET() {
           className,
           sessionName,
           term,
-          position: null,
+          position,
+          totalRanked,
           totalStudents: null,
           attendance: card.attendance_present ?? null,
           attendanceTotal: card.attendance_total ?? null,

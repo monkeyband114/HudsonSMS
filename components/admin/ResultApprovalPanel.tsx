@@ -28,6 +28,10 @@ import type { PrintReportData } from "@/components/report-cards/PrintableReportC
 interface ResultApprovalPanelProps {
   card: PendingReportCard
   classSize: number
+  /** Position in class by average score — 1 = highest. Computed by the parent. */
+  position?: number | null
+  /** How many pupils were ranked, for the "out of N" caption. */
+  totalRanked?: number | null
   onApproved: (cardId: string) => void
   onRejected: (cardId: string) => void
 }
@@ -52,6 +56,8 @@ function getRemark(total: number): string {
 export default function ResultApprovalPanel({
   card,
   classSize,
+  position = null,
+  totalRanked = null,
   onApproved,
   onRejected,
 }: ResultApprovalPanelProps) {
@@ -88,6 +94,8 @@ export default function ResultApprovalPanel({
     term,
     attendance:         card.attendance_present ?? undefined,
     totalStudents:      classSize || undefined,
+    position:           position ?? undefined,
+    totalRanked:        totalRanked ?? undefined,
     nextTermBegins:     card.next_term_begins   ?? undefined,
     nextTermFees:       card.fees               ?? undefined,
     teacherRemark:      teacherRemark           ?? undefined,
@@ -118,14 +126,14 @@ export default function ResultApprovalPanel({
       studentName,
       average:    card.average_score ?? averageScore,
       totalScore: card.total_score   ?? totalAchieved,
-      position:   card.class_position,
-      classSize,
+      position:   position ?? card.class_position,
+      classSize:  totalRanked ?? classSize,
       traitRatings:  traits,
       teacherRemark: card.teacher_remark,
     })
     setRemark(generated)
     setGenerated(true)
-  }, [studentName, card, classSize, traits, averageScore, totalAchieved])
+  }, [studentName, card, classSize, position, totalRanked, traits, averageScore, totalAchieved])
 
   const handleSave = async () => {
     setSaving(true)

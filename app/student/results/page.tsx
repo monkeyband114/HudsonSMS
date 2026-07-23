@@ -19,6 +19,8 @@ function mapResultToprint(card: StudentResultData, name: string): PrintReportDat
     term:               card.term,
     attendance:         card.attendance,
     totalStudents:      card.totalStudents,
+    position:           card.position,
+    totalRanked:        card.totalRanked,
     nextTermBegins:     card.nextTermBegins,
     nextTermFees:       card.fees,
     headTeacherRemark:  card.headTeacherRemark,

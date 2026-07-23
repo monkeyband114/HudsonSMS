@@ -18,7 +18,10 @@ export interface StudentResultData {
   className: string
   sessionName: string
   term: string
+  /** Position in class by average score — 1 = highest. */
   position: number | null
+  /** How many pupils were ranked, for the "out of N" caption. */
+  totalRanked: number | null
   totalStudents: number | null
   attendance: number | null
   attendanceTotal: number | null
