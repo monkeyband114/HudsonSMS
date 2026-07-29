@@ -16,7 +16,7 @@
 
 import Image from "next/image"
 import { formatOrdinal } from "@/lib/supabase/reportCard"
-import { getMarkScheme } from "@/lib/gradingScheme"
+import { getMarkScheme, usesLetterGrade, getLetterGrade } from "@/lib/gradingScheme"
 import { SCHOOL_NAME, SCHOOL_ADDRESS } from "@/lib/school"
 
 // ── Grade helpers ─────────────────────────────────────────────────────────────
@@ -152,6 +152,12 @@ export default function PrintableReportCard({ data }: { data: PrintReportData })
   const averageScore  = filledScores.length > 0 ? Math.round(totalAchieved / filledScores.length) : 0
   const overallGrade  = getGradePrint(averageScore)
 
+  // Nursery 1 – 3 are not ranked: the position cell is replaced by an A – E
+  // grade. Derived from className here so every surface that prints this card
+  // (teacher, admin approval, student results) behaves identically.
+  const showLetterGrade = usesLetterGrade(data.className)
+  const letterGrade     = showLetterGrade ? getLetterGrade(averageScore) : null
+
   return (
     <div className="printable-report-card">
 
@@ -279,7 +285,12 @@ export default function PrintableReportCard({ data }: { data: PrintReportData })
             <span className="prc-summary-label">Average</span>
             <span className="prc-summary-value">{averageScore}%</span>
           </div>
-          {data.position != null && (
+          {showLetterGrade ? (
+            <div className="prc-summary-cell">
+              <span className="prc-summary-label">Grade</span>
+              <span className="prc-summary-value">{filledScores.length > 0 ? letterGrade : "—"}</span>
+            </div>
+          ) : data.position != null && (
             <div className="prc-summary-cell">
               <span className="prc-summary-label">Position in Class</span>
               <span className="prc-summary-value">{formatOrdinal(data.position)}</span>

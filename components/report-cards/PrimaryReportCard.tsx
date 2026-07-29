@@ -41,7 +41,11 @@ import {
 } from "lucide-react";
 import PrintableReportCard from "@/components/report-cards/PrintableReportCard";
 import type { PrintReportData } from "@/components/report-cards/PrintableReportCard";
-import { getMarkScheme } from "@/lib/gradingScheme";
+import {
+  getMarkScheme,
+  usesLetterGrade,
+  getLetterGrade,
+} from "@/lib/gradingScheme";
 import { SCHOOL_NAME, SCHOOL_ADDRESS } from "@/lib/school";
 
 // ─── Types ─────────────────────────────────────────────────────────────────
@@ -237,6 +241,10 @@ export default function PrimaryReportCard({
 
   // Position in class by average score (1st = highest). null when unranked.
   const classPosition = positions[sid] ?? null;
+
+  // Nursery 1 – 3 are not ranked against each other: their summary shows an
+  // A – E grade where every other class shows position.
+  const showLetterGrade = usesLetterGrade(className);
 
   // ── Auto-generate remark ─────────────────────────────────────────────────
   // Strongest / weakest subject give the remark something specific to say.
@@ -862,22 +870,33 @@ export default function PrimaryReportCard({
                 {allScoresFilled ? `${averageScore}%` : "—"}
               </p>
             </div>
-            <div className="rounded-lg border bg-muted/30 px-4 py-3 text-center">
-              <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                Position
-              </p>
-              <p className="text-lg font-bold text-foreground mt-0.5">
-                {classPosition !== null ? formatOrdinal(classPosition) : "—"}
-              </p>
-              {classPosition !== null && (
-                <p className="text-[10px] text-muted-foreground -mt-0.5">
-                  out of {totalRanked}
+            {showLetterGrade ? (
+              <div className="rounded-lg border bg-muted/30 px-4 py-3 text-center">
+                <p className="text-xs text-muted-foreground uppercase tracking-wide">
+                  Grade
                 </p>
-              )}
-            </div>
+                <p className="text-lg font-bold text-foreground mt-0.5">
+                  {allScoresFilled ? getLetterGrade(averageScore) : "—"}
+                </p>
+              </div>
+            ) : (
+              <div className="rounded-lg border bg-muted/30 px-4 py-3 text-center">
+                <p className="text-xs text-muted-foreground uppercase tracking-wide">
+                  Position
+                </p>
+                <p className="text-lg font-bold text-foreground mt-0.5">
+                  {classPosition !== null ? formatOrdinal(classPosition) : "—"}
+                </p>
+                {classPosition !== null && (
+                  <p className="text-[10px] text-muted-foreground -mt-0.5">
+                    out of {totalRanked}
+                  </p>
+                )}
+              </div>
+            )}
             <div className="rounded-lg border bg-muted/30 px-4 py-3 text-center">
               <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                Grade
+                {showLetterGrade ? "Overall Grade" : "Grade"}
               </p>
               <p className="text-lg font-bold text-foreground mt-0.5">
                 {allScoresFilled ? getGrade(averageScore) : "—"}

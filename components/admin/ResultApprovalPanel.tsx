@@ -24,6 +24,7 @@ import {
 } from "@/lib/supabase/resultApproval"
 import PrintableReportCard from "@/components/report-cards/PrintableReportCard"
 import type { PrintReportData } from "@/components/report-cards/PrintableReportCard"
+import { usesLetterGrade } from "@/lib/gradingScheme"
 
 interface ResultApprovalPanelProps {
   card: PendingReportCard
@@ -126,7 +127,9 @@ export default function ResultApprovalPanel({
       studentName,
       average:    card.average_score ?? averageScore,
       totalScore: card.total_score   ?? totalAchieved,
-      position:   position ?? card.class_position,
+      // Nursery 1 – 3 cards show a letter grade instead of position, so the
+      // head teacher's remark must not cite a standing the card never prints.
+      position:   usesLetterGrade(className) ? null : position ?? card.class_position,
       classSize:  totalRanked ?? classSize,
       traitRatings:  traits,
       teacherRemark: card.teacher_remark,

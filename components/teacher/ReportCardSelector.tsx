@@ -6,8 +6,9 @@ import TemplateB from "./TemplateB"
 import type { ReportCardData } from "./types"
 
 // Classes that use the behavioral/skill-based Template A
+// Note: "Nursery 1" uses Template B (subject-based), not Template A.
 const TEMPLATE_A_CLASSES = [
-  "play group", "unbasic", "nursery 1", "pre nursery", "pre-kg",
+  "play group", "unbasic", "pre nursery", "pre-kg",
   "nursery 1a", "nursery 1b", "unbasic 3", "kg 1b",
 ]
 

@@ -63,3 +63,43 @@ export function isSeniorScheme(className: string | null | undefined): boolean {
 export function getMarkScheme(className: string | null | undefined): MarkScheme {
   return isSeniorScheme(className) ? SENIOR_SCHEME : STANDARD_SCHEME
 }
+
+/**
+ * Letter grade (Nursery 1 – Nursery 3)
+ * -----------------------------------
+ * Nursery pupils are not ranked against each other: their Template B card
+ * shows an A – E letter grade where every other class shows position in
+ * class. Even 10-point bands, with everything under 50 as E.
+ *
+ * This is deliberately separate from getGrade / getRemark in
+ * lib/supabase/reportCard.ts, which keep the school-wide word grades and the
+ * A/B/C/D/F subject remarks unchanged — only the summary tile uses this.
+ */
+
+export const LETTER_GRADE_KEY = [
+  { letter: "A", range: "80 – 100" },
+  { letter: "B", range: "70 – 79" },
+  { letter: "C", range: "60 – 69" },
+  { letter: "D", range: "50 – 59" },
+  { letter: "E", range: "0 – 49" },
+]
+
+/** Matches "Nursery 1", "NURSERY 2", "Nursery 3B" — but not "Nursery 10". */
+const NURSERY_PATTERN = /^nursery\s*[123](?!\d)/
+
+/**
+ * True for classes that show an A – E grade instead of class position.
+ * Nursery 1 – 3 only; Pre Nursery is a Template A class and never reaches here.
+ */
+export function usesLetterGrade(className: string | null | undefined): boolean {
+  return NURSERY_PATTERN.test(normalise(className))
+}
+
+/** A – E from an average score. Scores outside 0 – 100 are clamped by the bands. */
+export function getLetterGrade(average: number): string {
+  if (average >= 80) return "A"
+  if (average >= 70) return "B"
+  if (average >= 60) return "C"
+  if (average >= 50) return "D"
+  return "E"
+}
