@@ -1,11 +1,17 @@
-"use client"
+"use client";
 
-import { useState, useEffect, useCallback } from "react"
-import { useRouter } from "next/navigation"
-import { createClient } from "@/lib/supabase/client"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Loader2,
   ScrollText,
@@ -18,15 +24,15 @@ import {
   Info,
   Archive,
   Calendar,
-} from "lucide-react"
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
+} from "lucide-react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
+} from "@/components/ui/select";
 
 // KG/Nursery classes use Template A — no results required before report card entry
 const TEMPLATE_A_CLASSES = [
@@ -38,95 +44,107 @@ const TEMPLATE_A_CLASSES = [
   "kindergarten 1b",
   "kg 1a",
   "kg 1b",
-]
+];
 
 function isKGClass(className: string): boolean {
-  return TEMPLATE_A_CLASSES.includes(className.trim().toLowerCase())
+  return TEMPLATE_A_CLASSES.includes(className.trim().toLowerCase());
 }
 
 interface ClassSummary {
-  classId: string
-  className: string
-  sessionName: string
-  term: string
-  totalStudents: number
-  totalSubjects: number
-  studentsComplete: number
-  isReady: boolean
-  missingCount: number
-  isKG: boolean
+  classId: string;
+  className: string;
+  sessionName: string;
+  term: string;
+  totalStudents: number;
+  totalSubjects: number;
+  studentsComplete: number;
+  isReady: boolean;
+  missingCount: number;
+  isKG: boolean;
 }
 
 interface Session {
-  id: string
-  session_name: string
-  term: string
-  is_active: boolean
+  id: string;
+  session_name: string;
+  term: string;
+  is_active: boolean;
 }
 
 export default function TeacherReportCardsPage() {
-  const [loading, setLoading] = useState(true)
-  const [classes, setClasses] = useState<ClassSummary[]>([])
-  const [allSessions, setAllSessions] = useState<Session[]>([])
-  const [selectedSession, setSelectedSession] = useState<Session | null>(null)
-  const [viewMode, setViewMode] = useState<"current" | "archive">("current")
+  const [loading, setLoading] = useState(true);
+  const [classes, setClasses] = useState<ClassSummary[]>([]);
+  const [allSessions, setAllSessions] = useState<Session[]>([]);
+  const [selectedSession, setSelectedSession] = useState<Session | null>(null);
+  const [viewMode, setViewMode] = useState<"current" | "archive">("current");
 
   const fetchData = useCallback(async (targetSession?: Session) => {
-    setLoading(true)
-    const supabase = createClient()
+    setLoading(true);
+    const supabase = createClient();
 
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) { setLoading(false); return }
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      setLoading(false);
+      return;
+    }
 
     // Fetch all sessions
     const { data: sessions } = await supabase
       .from("academic_sessions")
       .select("*")
-      .order("created_at", { ascending: false })
+      .order("created_at", { ascending: false });
 
     if (sessions && sessions.length > 0) {
-      setAllSessions(sessions)
+      setAllSessions(sessions);
     }
 
-    const activeSession = targetSession || sessions?.find(s => s.is_active) || sessions?.[0]
+    const activeSession =
+      targetSession || sessions?.find((s) => s.is_active) || sessions?.[0];
 
-    if (!activeSession) { setLoading(false); return }
+    if (!activeSession) {
+      setLoading(false);
+      return;
+    }
 
     if (!targetSession && !selectedSession) {
-      setSelectedSession(activeSession)
+      setSelectedSession(activeSession);
     }
 
     const { data: classAssignments } = await supabase
       .from("teacher_class_assignments")
       .select("class_id, classes(id, class_name)")
-      .eq("teacher_id", user.id)
+      .eq("teacher_id", user.id);
 
     if (!classAssignments || classAssignments.length === 0) {
-      setLoading(false)
-      return
+      setLoading(false);
+      return;
     }
 
-    const summaries: ClassSummary[] = []
+    const summaries: ClassSummary[] = [];
 
     for (const assignment of classAssignments) {
-      const classData = assignment.classes as { id: string; class_name: string } | null
-      if (!classData) continue
+      const classData = assignment.classes as {
+        id: string;
+        class_name: string;
+      } | null;
+      if (!classData) continue;
 
-      const classId = classData.id
-      const className = classData.class_name
-      const kg = isKGClass(className)
+      const classId = classData.id;
+      const className = classData.class_name;
+      const kg = isKGClass(className);
 
       // Try new table first, fall back to old table for archived sessions
-      let enrollments: { student_id: string }[] | null = null
-      
+      let enrollments: { student_id: string }[] | null = null;
+
       const { data: newEnrollments } = await supabase
         .from("student_enrollments_v2")
         .select("student_id")
         .eq("class_id", classId)
-        .eq("session_id", activeSession.id)
+        .eq("session_id", activeSession.id);
 
       if (newEnrollments && newEnrollments.length > 0) {
-        enrollments = newEnrollments
+        enrollments = newEnrollments;
       } else {
         // Fall back to old enrollment table for archived sessions
         const { data: oldEnrollments } = await supabase
@@ -134,25 +152,25 @@ export default function TeacherReportCardsPage() {
           .select("student_id")
           .eq("class_id", classId)
           .eq("academic_session_id", activeSession.id)
-          .eq("status", "active")
-        
-        enrollments = oldEnrollments
+          .eq("status", "active");
+
+        enrollments = oldEnrollments;
       }
 
-      const totalStudents = enrollments?.length ?? 0
-      if (totalStudents === 0) continue
+      const totalStudents = enrollments?.length ?? 0;
+      if (totalStudents === 0) continue;
 
-      const studentIds = enrollments!.map((e) => e.student_id)
+      const studentIds = enrollments!.map((e) => e.student_id);
 
       const { data: classSubjects } = await supabase
         .from("class_subjects")
         .select("subject_id")
-        .eq("class_id", classId)
+        .eq("class_id", classId);
 
-      const totalSubjects = classSubjects?.length ?? 0
-      const subjectIds = classSubjects?.map((s) => s.subject_id) ?? []
+      const totalSubjects = classSubjects?.length ?? 0;
+      const subjectIds = classSubjects?.map((s) => s.subject_id) ?? [];
 
-      let studentsComplete = 0
+      let studentsComplete = 0;
       if (!kg && totalSubjects > 0) {
         const { data: scores } = await supabase
           .from("student_scores")
@@ -160,19 +178,26 @@ export default function TeacherReportCardsPage() {
           .eq("class_id", classId)
           .eq("academic_session_id", activeSession.id)
           .in("student_id", studentIds)
-          .in("subject_id", subjectIds)
+          .in("subject_id", subjectIds);
 
         for (const studentId of studentIds) {
-          const studentScores = (scores ?? []).filter((s) => s.student_id === studentId)
+          const studentScores = (scores ?? []).filter(
+            (s) => s.student_id === studentId,
+          );
           const allDone = subjectIds.every((subjectId) => {
-            const score = studentScores.find((s) => s.subject_id === subjectId)
-            return score && score.ca1 !== null && score.ca2 !== null && score.exam !== null
-          })
-          if (allDone) studentsComplete++
+            const score = studentScores.find((s) => s.subject_id === subjectId);
+            return (
+              score &&
+              score.ca1 !== null &&
+              score.ca2 !== null &&
+              score.exam !== null
+            );
+          });
+          if (allDone) studentsComplete++;
         }
       } else {
-        // KG classes bypass the results gate
-        studentsComplete = totalStudents
+        // KG classes bypass the results gate lalal
+        studentsComplete = totalStudents;
       }
 
       summaries.push({
@@ -186,20 +211,20 @@ export default function TeacherReportCardsPage() {
         isReady: kg ? true : studentsComplete === totalStudents,
         missingCount: totalStudents - studentsComplete,
         isKG: kg,
-      })
+      });
     }
 
-    summaries.sort((a, b) => Number(b.isReady) - Number(a.isReady))
-    setClasses(summaries)
-    setLoading(false)
-  }, [])
+    summaries.sort((a, b) => Number(b.isReady) - Number(a.isReady));
+    setClasses(summaries);
+    setLoading(false);
+  }, []);
 
   useEffect(() => {
-    fetchData(selectedSession || undefined)
-  }, [selectedSession])
+    fetchData(selectedSession || undefined);
+  }, [selectedSession]);
 
-  const activeSession = allSessions.find(s => s.is_active)
-  const archivedSessions = allSessions.filter(s => !s.is_active)
+  const activeSession = allSessions.find((s) => s.is_active);
+  const archivedSessions = allSessions.filter((s) => !s.is_active);
 
   return (
     <div className="space-y-6">
@@ -210,7 +235,13 @@ export default function TeacherReportCardsPage() {
           {selectedSession && (
             <span className="ml-2 text-primary">
               ({selectedSession.session_name} - {selectedSession.term} Term)
-              {viewMode === "archive" && <Badge variant="outline" className="ml-2 text-amber-600 border-amber-300">Archive</Badge>}
+              {viewMode === "archive" && (
+                <Badge
+                  variant="outline"
+                  className="ml-2 text-amber-600 border-amber-300">
+                  Archive
+                </Badge>
+              )}
             </span>
           )}
         </p>
@@ -218,14 +249,16 @@ export default function TeacherReportCardsPage() {
 
       {/* Session Mode Toggle */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-lg bg-muted/30 p-3">
-        <Tabs value={viewMode} onValueChange={(v) => {
-          setViewMode(v as "current" | "archive")
-          if (v === "current" && activeSession) {
-            setSelectedSession(activeSession)
-          } else if (v === "archive" && archivedSessions.length > 0) {
-            setSelectedSession(archivedSessions[0])
-          }
-        }}>
+        <Tabs
+          value={viewMode}
+          onValueChange={(v) => {
+            setViewMode(v as "current" | "archive");
+            if (v === "current" && activeSession) {
+              setSelectedSession(activeSession);
+            } else if (v === "archive" && archivedSessions.length > 0) {
+              setSelectedSession(archivedSessions[0]);
+            }
+          }}>
           <TabsList>
             <TabsTrigger value="current" className="gap-2">
               <Calendar className="h-3.5 w-3.5" />
@@ -247,10 +280,9 @@ export default function TeacherReportCardsPage() {
           <Select
             value={selectedSession?.id || ""}
             onValueChange={(value) => {
-              const session = allSessions.find(s => s.id === value)
-              setSelectedSession(session || null)
-            }}
-          >
+              const session = allSessions.find((s) => s.id === value);
+              setSelectedSession(session || null);
+            }}>
             <SelectTrigger className="w-full sm:w-64">
               <SelectValue placeholder="Select a past term" />
             </SelectTrigger>
@@ -281,7 +313,8 @@ export default function TeacherReportCardsPage() {
             <ScrollText className="h-12 w-12 text-muted-foreground/40 mb-4" />
             <h3 className="font-semibold text-foreground">No classes found</h3>
             <p className="text-sm text-muted-foreground mt-1 max-w-xs">
-              You have no assigned classes for the current active session, or no students are enrolled.
+              You have no assigned classes for the current active session, or no
+              students are enrolled.
             </p>
           </CardContent>
         </Card>
@@ -295,7 +328,9 @@ export default function TeacherReportCardsPage() {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Total Classes</p>
-                  <p className="text-xl font-bold text-foreground">{classes.length}</p>
+                  <p className="text-xl font-bold text-foreground">
+                    {classes.length}
+                  </p>
                 </div>
               </CardContent>
             </Card>
@@ -335,22 +370,24 @@ export default function TeacherReportCardsPage() {
         </div>
       )}
     </div>
-  )
+  );
 }
 
 function ClassCard({ cls }: { cls: ClassSummary }) {
-  const router = useRouter()
+  const router = useRouter();
   const completionPct =
     cls.totalStudents > 0
       ? Math.round((cls.studentsComplete / cls.totalStudents) * 100)
-      : 0
+      : 0;
 
   return (
     <Card className="border-border hover:border-primary/40 transition-colors">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <CardTitle className="text-base truncate">{cls.className}</CardTitle>
+            <CardTitle className="text-base truncate">
+              {cls.className}
+            </CardTitle>
             <CardDescription className="flex items-center gap-1.5 mt-1">
               <CalendarDays className="h-3.5 w-3.5" />
               {cls.sessionName} &mdash; {cls.term}
@@ -366,7 +403,9 @@ function ClassCard({ cls }: { cls: ClassSummary }) {
               Ready
             </Badge>
           ) : (
-            <Badge variant="outline" className="shrink-0 border-amber-300 text-amber-700 bg-amber-50">
+            <Badge
+              variant="outline"
+              className="shrink-0 border-amber-300 text-amber-700 bg-amber-50">
               <AlertCircle className="h-3 w-3 mr-1" />
               Incomplete
             </Badge>
@@ -420,9 +459,12 @@ function ClassCard({ cls }: { cls: ClassSummary }) {
           size="sm"
           className="w-full gap-2"
           variant={cls.isReady || cls.isKG ? "default" : "outline"}
-          onClick={() => router.push(`/teacher/report-cards/${cls.classId}`)}
-        >
-          {cls.isKG ? "Fill Report Cards" : cls.isReady ? "Generate Report Cards" : "View Report Cards"}
+          onClick={() => router.push(`/teacher/report-cards/${cls.classId}`)}>
+          {cls.isKG
+            ? "Fill Report Cards"
+            : cls.isReady
+              ? "Generate Report Cards"
+              : "View Report Cards"}
           <ChevronRight className="h-4 w-4" />
         </Button>
 
@@ -430,12 +472,12 @@ function ClassCard({ cls }: { cls: ClassSummary }) {
           <div className="flex items-start gap-2 rounded-md bg-amber-50 border border-amber-200 px-3 py-2">
             <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
             <p className="text-xs text-amber-800">
-              <span className="font-semibold">{cls.missingCount}</span>{" "}
-              student{cls.missingCount !== 1 ? "s" : ""} still missing results.
+              <span className="font-semibold">{cls.missingCount}</span> student
+              {cls.missingCount !== 1 ? "s" : ""} still missing results.
             </p>
           </div>
         )}
       </CardContent>
     </Card>
-  )
+  );
 }
