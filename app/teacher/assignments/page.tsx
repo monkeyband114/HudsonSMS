@@ -126,6 +126,12 @@ interface Session {
   is_active: boolean
 }
 
+// Row shapes returned by the .select(...) calls in fetchTeacherData / fetchSubmissions
+type ClassAssignmentRow = { id: string; class_id: string; is_class_teacher: boolean }
+type SubjectAssignmentRow = { id: string; subject_id: string; class_id: string }
+type ClassSubjectRow = { class_id: string; subject_id: string }
+type SubmissionStudent = NonNullable<Submission["student"]>
+
 export default function TeacherAssignmentsPage() {
   const [teachingAssignments, setTeachingAssignments] = useState<TeachingAssignment[]>([])
   const [assignments, setAssignments] = useState<Assignment[]>([])
@@ -219,7 +225,7 @@ export default function TeacherAssignmentsPage() {
     // Get class IDs for fetching class details
     const classIds = new Set<string>()
     if (classAssignments) {
-      classAssignments.forEach(ca => classIds.add(ca.class_id))
+      classAssignments.forEach((ca: ClassAssignmentRow) => classIds.add(ca.class_id))
     }
 
     // 2. Fetch teacher's subject assignments (subjects they teach)
@@ -233,7 +239,7 @@ export default function TeacherAssignmentsPage() {
     }
 
     if (subjectAssignments) {
-      subjectAssignments.forEach(sa => classIds.add(sa.class_id))
+      subjectAssignments.forEach((sa: SubjectAssignmentRow) => classIds.add(sa.class_id))
     }
 
     if (classIds.size === 0) {
@@ -254,12 +260,12 @@ export default function TeacherAssignmentsPage() {
       return
     }
 
-    const classDetailsMap = new Map(classesData?.map(c => [c.id, c]) || [])
+    const classDetailsMap = new Map<string, ClassData>(classesData?.map((c: ClassData) => [c.id, c]) || [])
 
     // 4. For class teacher classes, fetch ALL subjects in those classes via class_subjects
     const classTeacherClassIds = classAssignments
-      ?.filter(ca => ca.is_class_teacher)
-      .map(ca => ca.class_id) || []
+      ?.filter((ca: ClassAssignmentRow) => ca.is_class_teacher)
+      .map((ca: ClassAssignmentRow) => ca.class_id) || []
 
     let classSubjectsMap = new Map<string, { subject_id: string; subject_name: string; subject_code: string | null }[]>()
 
@@ -275,16 +281,16 @@ export default function TeacherAssignmentsPage() {
 
       if (classSubjects && classSubjects.length > 0) {
         // Fetch subject details
-        const subjectIdsForClassTeacher = [...new Set(classSubjects.map(cs => cs.subject_id))]
+        const subjectIdsForClassTeacher = [...new Set(classSubjects.map((cs: ClassSubjectRow) => cs.subject_id))]
         const { data: subjectsData } = await supabase
           .from("subjects")
           .select("id, subject_name, subject_code")
           .in("id", subjectIdsForClassTeacher)
 
-        const subjectDetailsMap = new Map(subjectsData?.map(s => [s.id, s]) || [])
+        const subjectDetailsMap = new Map<string, Subject>(subjectsData?.map((s: Subject) => [s.id, s]) || [])
 
         // Group by class
-        classSubjects.forEach(cs => {
+        classSubjects.forEach((cs: ClassSubjectRow) => {
           const subject = subjectDetailsMap.get(cs.subject_id)
           if (subject) {
             if (!classSubjectsMap.has(cs.class_id)) {
@@ -304,15 +310,15 @@ export default function TeacherAssignmentsPage() {
     let subjectTeacherSubjectsMap = new Map<string, { subject_id: string; subject_name: string; subject_code: string | null; class_id: string }[]>()
     
     if (subjectAssignments && subjectAssignments.length > 0) {
-      const subjectIds = [...new Set(subjectAssignments.map(sa => sa.subject_id))]
+      const subjectIds = [...new Set(subjectAssignments.map((sa: SubjectAssignmentRow) => sa.subject_id))]
       const { data: subjectsData } = await supabase
         .from("subjects")
         .select("id, subject_name, subject_code")
         .in("id", subjectIds)
 
-      const subjectDetailsMap = new Map(subjectsData?.map(s => [s.id, s]) || [])
+      const subjectDetailsMap = new Map<string, Subject>(subjectsData?.map((s: Subject) => [s.id, s]) || [])
 
-      subjectAssignments.forEach(sa => {
+      subjectAssignments.forEach((sa: SubjectAssignmentRow) => {
         const subject = subjectDetailsMap.get(sa.subject_id)
         if (subject) {
           if (!subjectTeacherSubjectsMap.has(sa.class_id)) {
@@ -334,7 +340,7 @@ export default function TeacherAssignmentsPage() {
       const classDetails = classDetailsMap.get(classId)
       if (!classDetails) return
 
-      const isClassTeacher = classAssignments?.some(ca => ca.class_id === classId && ca.is_class_teacher) || false
+      const isClassTeacher = classAssignments?.some((ca: ClassAssignmentRow) => ca.class_id === classId && ca.is_class_teacher) || false
       
       const subjectsSet = new Map<string, TeachingAssignment['subjects'][0]>()
 
@@ -415,7 +421,7 @@ export default function TeacherAssignmentsPage() {
       console.error("[v0] Error fetching assignments:", error)
     } else {
       // Add subject and class names to assignments
-      const enrichedAssignments = (data || []).map(a => ({
+      const enrichedAssignments = (data || []).map((a: Assignment) => ({
         ...a,
         subject_name: selectedSubject.subject_name,
         class_name: selectedClass.class_name
@@ -446,15 +452,15 @@ export default function TeacherAssignmentsPage() {
       return
     }
 
-    const studentIds = submissionsData.map(s => s.student_id)
+    const studentIds = submissionsData.map((s: Submission) => s.student_id)
     const { data: studentsData } = await supabase
       .from("users")
       .select("id, full_name, email, admission_number")
       .in("id", studentIds)
 
-    const studentMap = new Map(studentsData?.map(s => [s.id, s]) || [])
+    const studentMap = new Map<string, SubmissionStudent>(studentsData?.map((s: SubmissionStudent) => [s.id, s]) || [])
     
-    const processedSubmissions: Submission[] = submissionsData.map(s => ({
+    const processedSubmissions: Submission[] = submissionsData.map((s: Submission) => ({
       ...s,
       student: studentMap.get(s.student_id)
     }))

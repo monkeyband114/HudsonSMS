@@ -77,6 +77,8 @@ interface Teacher {
   full_name: string
 }
 
+type ClassSubjectRow = Omit<ClassSubject, "subjects" | "teacher">
+
 export default function ClassesPage() {
   const [classes, setClasses] = useState<Class[]>([])
   const [allSubjects, setAllSubjects] = useState<Subject[]>([])
@@ -129,7 +131,7 @@ export default function ClassesPage() {
 
     // Fetch all class subjects with their subject details
     if (classesRes.data && classesRes.data.length > 0) {
-      const classIds = classesRes.data.map(c => c.id)
+      const classIds = classesRes.data.map((c: Class) => c.id)
       
       const { data: csData, error: csError } = await supabase
         .from("class_subjects")
@@ -138,8 +140,8 @@ export default function ClassesPage() {
 
       if (!csError && csData) {
         // Get subject details for all class subjects
-        const subjectIds = [...new Set(csData.map(cs => cs.subject_id))]
-        const teacherIds = [...new Set(csData.filter(cs => cs.teacher_id).map(cs => cs.teacher_id!))]
+        const subjectIds = [...new Set(csData.map((cs: ClassSubjectRow) => cs.subject_id))]
+        const teacherIds = [...new Set(csData.filter((cs: ClassSubjectRow) => cs.teacher_id).map((cs: ClassSubjectRow) => cs.teacher_id!))]
 
         const { data: subjectDetails } = await supabase
           .from("subjects")
@@ -150,12 +152,12 @@ export default function ClassesPage() {
           ? await supabase.from("users").select("id, full_name").in("id", teacherIds)
           : { data: [] }
 
-        const subjectMap = new Map(subjectDetails?.map(s => [s.id, s]) || [])
-        const teacherMap = new Map(teacherDetails?.map(t => [t.id, t]) || [])
+        const subjectMap = new Map<string, Subject>(subjectDetails?.map((s: Subject) => [s.id, s]) || [])
+        const teacherMap = new Map<string, Teacher>(teacherDetails?.map((t: Teacher) => [t.id, t]) || [])
 
         // Group by class
         const grouped = new Map<string, ClassSubject[]>()
-        csData.forEach(cs => {
+        csData.forEach((cs: ClassSubjectRow) => {
           const existing = grouped.get(cs.class_id) || []
           existing.push({
             ...cs,

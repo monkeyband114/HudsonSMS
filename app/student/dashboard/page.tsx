@@ -145,7 +145,7 @@ export default function StudentDashboardPage() {
           .select("*", { count: "exact" })
           .eq("student_id", user.id)
 
-        const presentDays = attendanceData?.filter(a => a.status === "present").length || 0
+        const presentDays = attendanceData?.filter((a: { status: string | null }) => a.status === "present").length || 0
         const attendancePercentage = totalDays ? Math.round((presentDays / totalDays) * 100) : 0
 
         // Get assignments count
@@ -163,7 +163,7 @@ export default function StudentDashboardPage() {
           totalAssignments = assignments?.length || 0
 
           if (assignments && assignments.length > 0) {
-            const assignmentIds = assignments.map(a => a.id)
+            const assignmentIds = assignments.map((a: { id: string }) => a.id)
             
             // Get submissions for these assignments
             const { data: submissions } = await supabase

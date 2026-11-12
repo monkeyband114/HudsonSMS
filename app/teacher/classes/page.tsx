@@ -179,7 +179,7 @@ export default function TeacherClassesPage() {
     }
 
     // Get the class details
-    const classIds = assignments.map(a => a.class_id)
+    const classIds = assignments.map((a: { class_id: string }) => a.class_id)
     const { data: classesData, error: classesError } = await supabase
       .from("classes")
       .select("id, class_name, description")
@@ -340,7 +340,7 @@ export default function TeacherClassesPage() {
     }
 
     // Get subject details
-    const subjectIds = classSubjectsData.map(cs => cs.subject_id)
+    const subjectIds = classSubjectsData.map((cs: Omit<ClassSubject, "subject">) => cs.subject_id)
     const { data: subjectsData, error: subjectsError } = await supabase
       .from("subjects")
       .select("id, subject_name, subject_code")
@@ -354,8 +354,8 @@ export default function TeacherClassesPage() {
     }
 
     // Combine the data
-    const subjectMap = new Map(subjectsData?.map(s => [s.id, s]) || [])
-    const combined: ClassSubject[] = classSubjectsData.map(cs => ({
+    const subjectMap = new Map<string, Subject>(subjectsData?.map((s: Subject) => [s.id, s]) || [])
+    const combined: ClassSubject[] = classSubjectsData.map((cs: Omit<ClassSubject, "subject">) => ({
       ...cs,
       subject: subjectMap.get(cs.subject_id) as Subject
     }))

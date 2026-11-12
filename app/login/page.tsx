@@ -13,10 +13,18 @@ import { Shield, GraduationCap, BookOpen, Loader2, Eye, EyeOff } from "lucide-re
 import { createClient } from "@/lib/supabase/client"
 import Loading from "./loading"
 
+type LoginRole = "admin" | "teacher" | "student"
+
+const LOGIN_ROLES: readonly string[] = ["admin", "teacher", "student"]
+
+function isLoginRole(value: string | null): value is LoginRole {
+  return value !== null && LOGIN_ROLES.includes(value)
+}
+
 function LoginForm() {
   const searchParams = useSearchParams()
   const router = useRouter()
-  const [role, setRole] = useState<"admin" | "teacher" | "student">("student")
+  const [role, setRole] = useState<LoginRole>("student")
   const [email, setEmail] = useState("")
   const [studentId, setStudentId] = useState("")
   const [password, setPassword] = useState("")
@@ -26,7 +34,7 @@ function LoginForm() {
 
   useEffect(() => {
     const roleParam = searchParams.get("role")
-    if (roleParam && ["admin", "teacher", "student"].includes(roleParam)) {
+    if (isLoginRole(roleParam)) {
       setRole(roleParam)
     }
   }, [searchParams])
@@ -169,7 +177,13 @@ function LoginForm() {
         {/* Role Selection */}
         <div className="space-y-3">
           <Label className="text-foreground font-medium">Select Your Role</Label>
-          <RadioGroup value={role} onValueChange={setRole} className="grid grid-cols-3 gap-3">
+          <RadioGroup
+            value={role}
+            onValueChange={(value) => {
+              if (isLoginRole(value)) setRole(value)
+            }}
+            className="grid grid-cols-3 gap-3"
+          >
             <div>
               <RadioGroupItem value="admin" id="admin" className="peer sr-only" />
               <Label

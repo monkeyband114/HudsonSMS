@@ -171,7 +171,7 @@ export default function StudentProfilePage() {
         .eq("status", "active")
 
       if (subjectEnrollments) {
-        const subjectList = subjectEnrollments.map(se => ({
+        const subjectList = subjectEnrollments.map((se: { subjects: unknown }) => ({
           subject_name: (se.subjects as unknown as { subject_name: string })?.subject_name || "Unknown"
         }))
         setSubjects(subjectList)

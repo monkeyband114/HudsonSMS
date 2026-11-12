@@ -151,9 +151,9 @@ export default function StudentAssignmentsPage() {
     }
 
     // Get subject and teacher info
-    const subjectIds = [...new Set(assignmentsData.map(a => a.subject_id))]
-    const teacherIds = [...new Set(assignmentsData.map(a => a.teacher_id))]
-    const assignmentIds = assignmentsData.map(a => a.id)
+    const subjectIds = [...new Set(assignmentsData.map((a: Assignment) => a.subject_id))]
+    const teacherIds = [...new Set(assignmentsData.map((a: Assignment) => a.teacher_id))]
+    const assignmentIds = assignmentsData.map((a: Assignment) => a.id)
 
     const [subjectsResult, teachersResult, submissionsResult] = await Promise.all([
       supabase.from("subjects").select("id, subject_name").in("id", subjectIds),
@@ -161,11 +161,11 @@ export default function StudentAssignmentsPage() {
       supabase.from("assignment_submissions").select("*").eq("student_id", studentId).in("assignment_id", assignmentIds)
     ])
 
-    const subjectMap = new Map(subjectsResult.data?.map(s => [s.id, s.subject_name]) || [])
-    const teacherMap = new Map(teachersResult.data?.map(t => [t.id, t.full_name]) || [])
-    const submissionMap = new Map(submissionsResult.data?.map(s => [s.assignment_id, s]) || [])
+    const subjectMap = new Map<string, string>(subjectsResult.data?.map((s: { id: string; subject_name: string }) => [s.id, s.subject_name]) || [])
+    const teacherMap = new Map<string, string>(teachersResult.data?.map((t: { id: string; full_name: string }) => [t.id, t.full_name]) || [])
+    const submissionMap = new Map<string, Submission>(submissionsResult.data?.map((s: Submission) => [s.assignment_id, s]) || [])
 
-    const processedAssignments: Assignment[] = assignmentsData.map(a => ({
+    const processedAssignments: Assignment[] = assignmentsData.map((a: Assignment) => ({
       ...a,
       subject_name: subjectMap.get(a.subject_id) || "Unknown Subject",
       teacher_name: teacherMap.get(a.teacher_id) || "Unknown Teacher",
@@ -625,7 +625,7 @@ export default function StudentAssignmentsPage() {
               </div>
             )}
 
-            {selectedAssignment?.file_url && (
+            {selectedAssignment?.attachment_url && (
               <div className="space-y-2">
                 <Label>Assignment File</Label>
                 <a

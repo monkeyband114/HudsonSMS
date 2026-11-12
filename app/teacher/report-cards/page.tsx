@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect, useCallback, useRef, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { fetchAllRows } from "@/lib/supabase/paginate";
 import {
   Card,
   CardContent,
@@ -53,6 +54,7 @@ function isKGClass(className: string): boolean {
 interface ClassSummary {
   classId: string;
   className: string;
+  sessionId: string;
   sessionName: string;
   term: string;
   totalStudents: number;
@@ -70,64 +72,99 @@ interface Session {
   is_active: boolean;
 }
 
+interface ClassAssignmentRow {
+  class_id: string;
+  classes: { id: string; class_name: string } | null;
+}
+
+interface ScoreRow {
+  student_id: string;
+  subject_id: string;
+  ca1: number | null;
+  ca2: number | null;
+  exam: number | null;
+}
+
 export default function TeacherReportCardsPage() {
+  // useSearchParams needs a Suspense boundary on a statically rendered page
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      }>
+      <ReportCardsOverview />
+    </Suspense>
+  );
+}
+
+function ReportCardsOverview() {
+  // ?session=<id> is set when coming back from a class, so a past term stays selected
+  const requestedSessionId = useSearchParams().get("session");
+
   const [loading, setLoading] = useState(true);
   const [classes, setClasses] = useState<ClassSummary[]>([]);
   const [allSessions, setAllSessions] = useState<Session[]>([]);
   const [selectedSession, setSelectedSession] = useState<Session | null>(null);
   const [viewMode, setViewMode] = useState<"current" | "archive">("current");
+  const latestRequest = useRef(0);
 
-  const fetchData = useCallback(async (targetSession?: Session) => {
+  // Load the term list, then select the requested term (or the active one).
+  useEffect(() => {
+    (async () => {
+      const supabase = createClient();
+      const { data } = await supabase
+        .from("academic_sessions")
+        .select("*")
+        .order("created_at", { ascending: false });
+      const sessions = (data ?? []) as Session[];
+      setAllSessions(sessions);
+
+      const initial =
+        sessions.find((s) => s.id === requestedSessionId) ??
+        sessions.find((s) => s.is_active) ??
+        sessions[0];
+      if (!initial) {
+        setLoading(false);
+        return;
+      }
+      setViewMode(initial.is_active ? "current" : "archive");
+      setSelectedSession(initial);
+    })();
+  }, [requestedSessionId]);
+
+  const fetchClasses = useCallback(async (session: Session) => {
+    // Ignore results from an older request if the teacher switched terms meanwhile
+    const requestId = ++latestRequest.current;
+    const isStale = () => requestId !== latestRequest.current;
     setLoading(true);
     const supabase = createClient();
+
+    const finish = (summaries: ClassSummary[]) => {
+      if (isStale()) return;
+      setClasses(summaries);
+      setLoading(false);
+    };
 
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) {
-      setLoading(false);
-      return;
-    }
+    if (!user) return finish([]);
 
-    // Fetch all sessions
-    const { data: sessions } = await supabase
-      .from("academic_sessions")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (sessions && sessions.length > 0) {
-      setAllSessions(sessions);
-    }
-
-    const activeSession =
-      targetSession || sessions?.find((s) => s.is_active) || sessions?.[0];
-
-    if (!activeSession) {
-      setLoading(false);
-      return;
-    }
-
-    if (!targetSession && !selectedSession) {
-      setSelectedSession(activeSession);
-    }
-
-    const { data: classAssignments } = await supabase
+    const { data: assignmentData } = await supabase
       .from("teacher_class_assignments")
       .select("class_id, classes(id, class_name)")
       .eq("teacher_id", user.id);
+    const classAssignments = (assignmentData ?? []) as ClassAssignmentRow[];
 
-    if (!classAssignments || classAssignments.length === 0) {
-      setLoading(false);
-      return;
-    }
+    if (classAssignments.length === 0) return finish([]);
 
     const summaries: ClassSummary[] = [];
 
     for (const assignment of classAssignments) {
-      const classData = assignment.classes as {
-        id: string;
-        class_name: string;
-      } | null;
+      if (isStale()) return;
+      const classData = assignment.classes;
       if (!classData) continue;
 
       const classId = classData.id;
@@ -141,7 +178,7 @@ export default function TeacherReportCardsPage() {
         .from("student_enrollments_v2")
         .select("student_id")
         .eq("class_id", classId)
-        .eq("session_id", activeSession.id);
+        .eq("session_id", session.id);
 
       if (newEnrollments && newEnrollments.length > 0) {
         enrollments = newEnrollments;
@@ -151,7 +188,7 @@ export default function TeacherReportCardsPage() {
           .from("student_enrollments")
           .select("student_id")
           .eq("class_id", classId)
-          .eq("academic_session_id", activeSession.id)
+          .eq("academic_session_id", session.id)
           .eq("status", "active");
 
         enrollments = oldEnrollments;
@@ -162,26 +199,31 @@ export default function TeacherReportCardsPage() {
 
       const studentIds = enrollments!.map((e) => e.student_id);
 
-      const { data: classSubjects } = await supabase
+      const { data: classSubjectData } = await supabase
         .from("class_subjects")
         .select("subject_id")
         .eq("class_id", classId);
+      const classSubjects = (classSubjectData ?? []) as { subject_id: string }[];
 
-      const totalSubjects = classSubjects?.length ?? 0;
-      const subjectIds = classSubjects?.map((s) => s.subject_id) ?? [];
+      const totalSubjects = classSubjects.length;
+      const subjectIds = classSubjects.map((s) => s.subject_id);
 
       let studentsComplete = 0;
       if (!kg && totalSubjects > 0) {
-        const { data: scores } = await supabase
-          .from("student_scores")
-          .select("student_id, subject_id, ca1, ca2, exam")
-          .eq("class_id", classId)
-          .eq("academic_session_id", activeSession.id)
-          .in("student_id", studentIds)
-          .in("subject_id", subjectIds);
+        const { data: scores } = await fetchAllRows<ScoreRow>((from, to) =>
+          supabase
+            .from("student_scores")
+            .select("student_id, subject_id, ca1, ca2, exam")
+            .eq("class_id", classId)
+            .eq("academic_session_id", session.id)
+            .in("student_id", studentIds)
+            .in("subject_id", subjectIds)
+            .order("id")
+            .range(from, to),
+        );
 
         for (const studentId of studentIds) {
-          const studentScores = (scores ?? []).filter(
+          const studentScores = scores.filter(
             (s) => s.student_id === studentId,
           );
           const allDone = subjectIds.every((subjectId) => {
@@ -203,8 +245,9 @@ export default function TeacherReportCardsPage() {
       summaries.push({
         classId,
         className,
-        sessionName: activeSession.session_name,
-        term: activeSession.term,
+        sessionId: session.id,
+        sessionName: session.session_name,
+        term: session.term,
         totalStudents,
         totalSubjects,
         studentsComplete,
@@ -215,13 +258,12 @@ export default function TeacherReportCardsPage() {
     }
 
     summaries.sort((a, b) => Number(b.isReady) - Number(a.isReady));
-    setClasses(summaries);
-    setLoading(false);
+    finish(summaries);
   }, []);
 
   useEffect(() => {
-    fetchData(selectedSession || undefined);
-  }, [selectedSession]);
+    if (selectedSession) fetchClasses(selectedSession);
+  }, [selectedSession, fetchClasses]);
 
   const activeSession = allSessions.find((s) => s.is_active);
   const archivedSessions = allSessions.filter((s) => !s.is_active);
@@ -313,8 +355,9 @@ export default function TeacherReportCardsPage() {
             <ScrollText className="h-12 w-12 text-muted-foreground/40 mb-4" />
             <h3 className="font-semibold text-foreground">No classes found</h3>
             <p className="text-sm text-muted-foreground mt-1 max-w-xs">
-              You have no assigned classes for the current active session, or no
-              students are enrolled.
+              {selectedSession
+                ? `None of your assigned classes have students enrolled for ${selectedSession.session_name} - ${selectedSession.term} Term.`
+                : "No academic session has been set up yet."}
             </p>
           </CardContent>
         </Card>
@@ -459,7 +502,11 @@ function ClassCard({ cls }: { cls: ClassSummary }) {
           size="sm"
           className="w-full gap-2"
           variant={cls.isReady || cls.isKG ? "default" : "outline"}
-          onClick={() => router.push(`/teacher/report-cards/${cls.classId}`)}>
+          onClick={() =>
+            router.push(
+              `/teacher/report-cards/${cls.classId}?session=${cls.sessionId}`,
+            )
+          }>
           {cls.isKG
             ? "Fill Report Cards"
             : cls.isReady

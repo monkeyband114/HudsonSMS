@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/client"
 import { generateHeadTeacherRemark as buildHeadTeacherRemark } from "@/lib/remarks"
+import { fetchAllRows } from "@/lib/supabase/paginate"
 
 export type ApprovalStatus = "draft" | "pending_review" | "approved"
 
@@ -67,32 +68,85 @@ const CARD_SELECT = `
   session:academic_sessions(id, session_name, term)
 `
 
-async function enrichWithScores(cards: PendingReportCard[]): Promise<PendingReportCard[]> {
+interface ClassSubjectRow {
+  class_id: string
+  subject_id: string
+  subjects: { id: string; subject_name: string } | null
+}
+
+interface ScoreRow {
+  student_id: string
+  subject_id: string
+  class_id: string
+  academic_session_id: string
+  ca1: number | null
+  ca2: number | null
+  exam: number | null
+}
+
+/** The DB column is academic_session_id; older code paths used session_id. */
+export function cardSessionId(card: Pick<PendingReportCard, "academic_session_id" | "session_id">): string {
+  return card.academic_session_id || card.session_id
+}
+
+/**
+ * Attaches each card's subject scores, taken from the card's OWN class and
+ * session (term) — the same slice the teacher's report card editor loads.
+ *
+ * Call this for the card(s) actually being viewed, not the whole list: a
+ * school-wide score query blows past Supabase's 1000-row response cap and
+ * silently returns blank results for whichever students fall past the cut.
+ */
+export async function attachSubjectScores(cards: PendingReportCard[]): Promise<PendingReportCard[]> {
   if (!cards.length) return cards
   const supabase = createClient()
 
-  // Gather unique class_ids to fetch subjects
   const classIds = [...new Set(cards.map((c) => c.class_id))]
-  const { data: classSubjects } = await supabase
+  const { data: classSubjectData } = await supabase
     .from("class_subjects")
     .select("class_id, subject_id, subjects(id, subject_name)")
     .in("class_id", classIds)
+  const classSubjects = (classSubjectData ?? []) as ClassSubjectRow[]
 
-  // Gather all student_ids
-  const studentIds = cards.map((c) => c.student_id)
+  // One paged query per class + session, limited to the students on these cards.
+  const groups = new Map<string, { classId: string; sessionId: string; studentIds: Set<string> }>()
+  for (const card of cards) {
+    const sessionId = cardSessionId(card)
+    const key = `${card.class_id}:${sessionId}`
+    const group = groups.get(key) ?? { classId: card.class_id, sessionId, studentIds: new Set<string>() }
+    group.studentIds.add(card.student_id)
+    groups.set(key, group)
+  }
 
-  // Fetch scores
-  const { data: scores } = await supabase
-    .from("student_scores")
-    .select("student_id, subject_id, ca1, ca2, exam, class_id")
-    .in("student_id", studentIds)
+  const scoreLists = await Promise.all(
+    [...groups.values()].map(async ({ classId, sessionId, studentIds }) => {
+      const { data, error } = await fetchAllRows<ScoreRow>((from, to) =>
+        supabase
+          .from("student_scores")
+          .select("student_id, subject_id, class_id, academic_session_id, ca1, ca2, exam")
+          .eq("class_id", classId)
+          .eq("academic_session_id", sessionId)
+          .in("student_id", [...studentIds])
+          .order("id")
+          .range(from, to)
+      )
+      if (error) console.error("[resultApproval] attachSubjectScores error:", error)
+      return data
+    })
+  )
+  const scores = scoreLists.flat()
 
   return cards.map((card) => {
-    const subjectsForClass = (classSubjects ?? []).filter((cs) => cs.class_id === card.class_id)
+    const sessionId = cardSessionId(card)
+    const subjectsForClass = classSubjects.filter((cs) => cs.class_id === card.class_id)
     const subjectScores: SubjectScore[] = subjectsForClass.map((cs) => {
-      const subject = cs.subjects as { id: string; subject_name: string } | null
-      const score = (scores ?? []).find(
-        (s) => s.student_id === card.student_id && s.subject_id === cs.subject_id && s.class_id === card.class_id
+      const subject = cs.subjects
+      const score = scores.find(
+        (s) =>
+          s.student_id === card.student_id &&
+          s.subject_id === cs.subject_id &&
+          s.class_id === card.class_id &&
+          s.academic_session_id === sessionId
       )
       const ca1 = score?.ca1 ?? null
       const ca2 = score?.ca2 ?? null
@@ -107,41 +161,41 @@ async function enrichWithScores(cards: PendingReportCard[]): Promise<PendingRepo
       }
     })
     // Normalise teacher_remark so the panel always reads from the same field
-    const teacher_remark = (card as any).class_teacher_remark ?? card.teacher_remark ?? null
+    const teacher_remark = card.class_teacher_remark ?? card.teacher_remark ?? null
     return { ...card, subjectScores, teacher_remark }
   })
 }
 
-export async function fetchPendingReportCards(): Promise<PendingReportCard[]> {
+/**
+ * Lists every card with the given status across all terms, paged so older
+ * terms aren't cut off once the school passes 1000 cards. Cards come back
+ * WITHOUT subjectScores — call attachSubjectScores() on the one being opened.
+ */
+async function fetchReportCardsByStatus(status: ApprovalStatus): Promise<PendingReportCard[]> {
   const supabase = createClient()
-  const { data, error } = await supabase
-    .from("primary_report_cards")
-    .select(CARD_SELECT)
-    .eq("status", "pending_review")
-    .order("updated_at", { ascending: false })
-
-  if (error) {
-    console.error("[resultApproval] fetchPendingReportCards error:", error)
-    return []
-  }
-  const cards = (data ?? []) as PendingReportCard[]
-  return enrichWithScores(cards)
+  const { data, error } = await fetchAllRows<PendingReportCard>((from, to) =>
+    supabase
+      .from("primary_report_cards")
+      .select(CARD_SELECT)
+      .eq("status", status)
+      .order("updated_at", { ascending: false })
+      .order("id")
+      .range(from, to)
+  )
+  if (error) console.error(`[resultApproval] fetch ${status} report cards error:`, error)
+  return data.map((card) => ({
+    ...card,
+    // Normalise so the panel always reads the teacher remark from one field
+    teacher_remark: card.class_teacher_remark ?? card.teacher_remark ?? null,
+  }))
 }
 
-export async function fetchApprovedReportCards(): Promise<PendingReportCard[]> {
-  const supabase = createClient()
-  const { data, error } = await supabase
-    .from("primary_report_cards")
-    .select(CARD_SELECT)
-    .eq("status", "approved")
-    .order("updated_at", { ascending: false })
+export function fetchPendingReportCards(): Promise<PendingReportCard[]> {
+  return fetchReportCardsByStatus("pending_review")
+}
 
-  if (error) {
-    console.error("[resultApproval] fetchApprovedReportCards error:", error)
-    return []
-  }
-  const cards = (data ?? []) as PendingReportCard[]
-  return enrichWithScores(cards)
+export function fetchApprovedReportCards(): Promise<PendingReportCard[]> {
+  return fetchReportCardsByStatus("approved")
 }
 
 export async function saveHeadTeacherRemark(

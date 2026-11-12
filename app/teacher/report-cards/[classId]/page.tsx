@@ -1,8 +1,9 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
-import { useParams, useRouter } from "next/navigation"
+import { useState, useEffect, useCallback, Suspense } from "react"
+import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
+import { fetchAllRows } from "@/lib/supabase/paginate"
 import { Loader2, ArrowLeft, ScrollText, AlertCircle, Trophy, ChevronDown, ChevronUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -42,34 +43,91 @@ function remarkFromGrade(grade: string): string {
   }
 }
 
+interface SessionRow {
+  id: string
+  session_name: string
+  term: string
+  is_active: boolean
+}
+
+interface StudentProfileRow {
+  id: string
+  full_name: string | null
+  student_id: string | null
+  admission_number: string | null
+  gender: string | null
+  date_of_birth: string | null
+}
+
+interface ClassSubjectRow {
+  subject_id: string
+  subjects: { id: string; subject_name: string } | null
+}
+
+interface ScoreRow {
+  student_id: string
+  subject_id: string
+  ca1: number | null
+  ca2: number | null
+  exam: number | null
+}
+
 export default function ReportCardClassPage() {
+  // useSearchParams must sit under a Suspense boundary
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center py-24">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      }
+    >
+      <ReportCardClassView />
+    </Suspense>
+  )
+}
+
+function ReportCardClassView() {
   const params = useParams()
   const router = useRouter()
   const rawClassId = params?.classId
   const classId = Array.isArray(rawClassId) ? rawClassId[0] : rawClassId
+  // ?session=<id> picks the term to load (a past term from the archive view);
+  // without it the active term is used.
+  const requestedSessionId = useSearchParams().get("session")
 
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [reportData, setReportData] = useState<ReportCardData | null>(null)
   const [template, setTemplate] = useState<"A" | "B">("B")
   const [showRanking, setShowRanking] = useState(false)
+  const [isPastTerm, setIsPastTerm] = useState(false)
 
   const fetchReportData = useCallback(async () => {
     if (!classId) return
     setLoading(true)
     setError(null)
+    setReportData(null)
     const supabase = createClient()
 
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) { setError("Not authenticated."); setLoading(false); return }
 
-    // Active session
-    const { data: session } = await supabase
+    // The requested term, or the active one
+    const sessionQuery = supabase
       .from("academic_sessions")
-      .select("id, session_name, term")
-      .eq("is_active", true)
-      .single()
-    if (!session) { setError("No active academic session found."); setLoading(false); return }
+      .select("id, session_name, term, is_active")
+    const { data: sessionData } = requestedSessionId
+      ? await sessionQuery.eq("id", requestedSessionId).maybeSingle()
+      : await sessionQuery.eq("is_active", true).limit(1).maybeSingle()
+    const session = sessionData as SessionRow | null
+    if (!session) {
+      setError(requestedSessionId ? "That academic term could not be found." : "No active academic session found.")
+      setLoading(false)
+      return
+    }
+    setIsPastTerm(!session.is_active)
+    const termLabel = `${session.session_name} - ${session.term} Term`
 
     // Class info
     const { data: classData } = await supabase
@@ -78,9 +136,7 @@ export default function ReportCardClassPage() {
       .eq("id", classId)
       .single()
     if (!classData) { setError("Class not found."); setLoading(false); return }
-    console.log("classname:", classData.class_name)
     const tmpl = getTemplateName(classData.class_name)
-    console.log(tmpl)
     setTemplate(tmpl)
 
     // Enrolled students - try new table first, fall back to old table
@@ -107,39 +163,45 @@ export default function ReportCardClassPage() {
     }
 
     if (!enrollments || enrollments.length === 0) {
-      setError("No active students enrolled in this class for this session.")
+      setError(`No students are enrolled in this class for ${termLabel}.`)
       setLoading(false)
       return
     }
     const studentIds = enrollments.map((e) => e.student_id)
 
     // Student profiles
-    const { data: studentProfiles } = await supabase
+    const { data: profileData } = await supabase
       .from("users")
       .select("id, full_name, student_id, admission_number, gender, date_of_birth")
       .in("id", studentIds)
+    const studentProfiles = (profileData ?? []) as StudentProfileRow[]
 
     // Subjects for class
-    const { data: classSubjects } = await supabase
+    const { data: classSubjectData } = await supabase
       .from("class_subjects")
       .select("subject_id, subjects(id, subject_name)")
       .eq("class_id", classId)
+    const classSubjects = (classSubjectData ?? []) as ClassSubjectRow[]
 
-    if (!classSubjects || classSubjects.length === 0) {
+    if (classSubjects.length === 0) {
       setError("No subjects are assigned to this class.")
       setLoading(false)
       return
     }
     const subjectIds = classSubjects.map((cs) => cs.subject_id)
 
-    // Scores
-    const { data: scores } = await supabase
-      .from("student_scores")
-      .select("student_id, subject_id, ca1, ca2, exam")
-      .eq("class_id", classId)
-      .eq("academic_session_id", session.id)
-      .in("student_id", studentIds)
-      .in("subject_id", subjectIds)
+    // Scores for this class and term — paged so a large class can't hit the 1000-row cap
+    const { data: scores } = await fetchAllRows<ScoreRow>((from, to) =>
+      supabase
+        .from("student_scores")
+        .select("student_id, subject_id, ca1, ca2, exam")
+        .eq("class_id", classId)
+        .eq("academic_session_id", session.id)
+        .in("student_id", studentIds)
+        .in("subject_id", subjectIds)
+        .order("id")
+        .range(from, to)
+    )
 
     // Existing primary_report_cards rows for this class/session/term
     let existingCards: PrimaryReportCardRow[] = []
@@ -162,11 +224,11 @@ export default function ReportCardClassPage() {
     const initialFees: string | null = configRow?.fees ?? null
 
     // Build student data
-    const students: StudentScore[] = (studentProfiles ?? [])
+    const students: StudentScore[] = studentProfiles
       .map((profile) => {
         const subjectScores: SubjectScore[] = classSubjects.map((cs) => {
-          const subject = cs.subjects as { id: string; subject_name: string } | null
-          const score = (scores ?? []).find(
+          const subject = cs.subjects
+          const score = scores.find(
             (s) => s.student_id === profile.id && s.subject_id === cs.subject_id
           )
           const ca1 = score?.ca1 ?? null
@@ -215,7 +277,7 @@ export default function ReportCardClassPage() {
     })
 
     setLoading(false)
-  }, [classId])
+  }, [classId, requestedSessionId])
 
   useEffect(() => {
     fetchReportData()
@@ -229,7 +291,13 @@ export default function ReportCardClassPage() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => router.push("/teacher/report-cards")}
+            onClick={() =>
+              router.push(
+                requestedSessionId
+                  ? `/teacher/report-cards?session=${requestedSessionId}`
+                  : "/teacher/report-cards"
+              )
+            }
             className="gap-1.5 text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -241,8 +309,13 @@ export default function ReportCardClassPage() {
               {reportData?.className ?? "Report Cards"}
             </h1>
             {reportData && (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-muted-foreground flex items-center gap-2">
                 {reportData.sessionName} &mdash; {reportData.term}
+                {isPastTerm && (
+                  <Badge variant="outline" className="text-amber-600 border-amber-300">
+                    Past Term
+                  </Badge>
+                )}
               </p>
             )}
           </div>

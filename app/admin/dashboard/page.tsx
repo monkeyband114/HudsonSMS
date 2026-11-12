@@ -138,7 +138,7 @@ export default function AdminDashboardPage() {
         .order("class_name")
 
       if (classes) {
-        const enrollmentPromises = classes.map(async (cls) => {
+        const enrollmentPromises = classes.map(async (cls: { id: string; class_name: string }) => {
           const { count } = await supabase
             .from("student_enrollments_v2")
             .select("*", { count: "exact", head: true })
@@ -166,7 +166,7 @@ export default function AdminDashboardPage() {
           monthlyData[monthKey] = { students: 0, teachers: 0 }
         }
 
-        allUsers.forEach((user) => {
+        allUsers.forEach((user: { role: string; created_at: string }) => {
           const date = new Date(user.created_at)
           const monthKey = date.toLocaleDateString("en-US", { month: "short", year: "numeric" })
           if (monthlyData[monthKey]) {
@@ -190,7 +190,7 @@ export default function AdminDashboardPage() {
         .select("session_name, start_date, end_date")
 
       if (sessions) {
-        const events: CalendarEvent[] = sessions.flatMap((s) => {
+        const events: CalendarEvent[] = sessions.flatMap((s: { session_name: string; start_date: string | null; end_date: string | null }) => {
           const evts: CalendarEvent[] = []
           if (s.start_date) {
             evts.push({ date: new Date(s.start_date), title: `${s.session_name} Starts`, type: "session" })

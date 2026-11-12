@@ -152,7 +152,7 @@ export default function TeacherAttendancePage() {
     }
 
     // Get the class details
-    const classIds = assignments.map(a => a.class_id)
+    const classIds = assignments.map((a: { class_id: string }) => a.class_id)
     const { data: classesData, error: classesError } = await supabase
       .from("classes")
       .select("id, class_name, description")

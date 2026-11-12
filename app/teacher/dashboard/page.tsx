@@ -70,10 +70,11 @@ export default function TeacherDashboardPage() {
 
         // Get current session
         const { data: currentSession } = await supabase
-          .from("sessions")
+          .from("academic_sessions")
           .select("id")
-          .eq("is_current", true)
-          .single()
+          .eq("is_active", true)
+          .limit(1)
+          .maybeSingle()
 
         // Get total students in assigned classes for current session
         let studentCount = 0
@@ -84,7 +85,7 @@ export default function TeacherDashboardPage() {
             .eq("teacher_id", user.id)
 
           if (assignments && assignments.length > 0) {
-            const classIds = assignments.map(a => a.class_id)
+            const classIds = assignments.map((a: { class_id: string }) => a.class_id)
             const { count } = await supabase
               .from("student_enrollments_v2")
               .select("*", { count: "exact", head: true })

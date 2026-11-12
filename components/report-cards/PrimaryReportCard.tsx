@@ -64,9 +64,10 @@ interface StudentData {
   studentName: string;
   admissionNumber: string;
   gender: string;
-  dob: string | null;
+  // Optional to match StudentScore (components/teacher/types.ts), which feeds this via TemplateB
+  dob?: string | null;
   scores: SubjectScore[];
-  existingCard: PrimaryReportCardRow | null;
+  existingCard?: PrimaryReportCardRow | null;
 }
 
 interface Props {

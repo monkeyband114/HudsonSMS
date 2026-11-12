@@ -84,6 +84,10 @@ interface Session {
   is_active: boolean
 }
 
+// Row shapes returned by the .select(...) calls below (before joining in related records)
+type SubjectAssignmentRow = Omit<SubjectAssignment, "subjects" | "classes">
+type SubjectEnrollmentRow = Omit<SubjectEnrollment, "users">
+
 export default function TeacherSubjectsPage() {
   const [assignments, setAssignments] = useState<SubjectAssignment[]>([])
   const [selectedAssignment, setSelectedAssignment] = useState<SubjectAssignment | null>(null)
@@ -151,8 +155,8 @@ export default function TeacherSubjectsPage() {
     }
 
     // Get unique subject and class IDs
-    const subjectIds = [...new Set(assignmentData.map(a => a.subject_id))]
-    const classIds = [...new Set(assignmentData.map(a => a.class_id))]
+    const subjectIds = [...new Set(assignmentData.map((a: SubjectAssignmentRow) => a.subject_id))]
+    const classIds = [...new Set(assignmentData.map((a: SubjectAssignmentRow) => a.class_id))]
 
     // Fetch subjects and classes in parallel
     const [subjectsResult, classesResult] = await Promise.all([
@@ -168,17 +172,17 @@ export default function TeacherSubjectsPage() {
     }
 
     // Create lookup maps
-    const subjectMap = new Map(subjectsResult.data?.map(s => [s.id, s]) || [])
-    const classMap = new Map(classesResult.data?.map(c => [c.id, c]) || [])
+    const subjectMap = new Map<string, Subject>(subjectsResult.data?.map((s: Subject) => [s.id, s]) || [])
+    const classMap = new Map<string, ClassData>(classesResult.data?.map((c: ClassData) => [c.id, c]) || [])
 
     // Combine the data
-    const processedData: SubjectAssignment[] = assignmentData.map(a => ({
+    const processedData: SubjectAssignment[] = assignmentData.map((a: SubjectAssignmentRow) => ({
       id: a.id,
       subject_id: a.subject_id,
       class_id: a.class_id,
       subjects: subjectMap.get(a.subject_id) as Subject,
       classes: classMap.get(a.class_id) as ClassData
-    })).filter(a => a.subjects && a.classes)
+    })).filter((a: SubjectAssignment) => a.subjects && a.classes)
     
     setAssignments(processedData)
     if (processedData.length > 0) {
@@ -214,7 +218,7 @@ export default function TeacherSubjectsPage() {
     }
 
     // Get student details
-    const studentIds = enrollmentsData.map(e => e.student_id)
+    const studentIds = enrollmentsData.map((e: SubjectEnrollmentRow) => e.student_id)
     const { data: studentsData, error: studentsError } = await supabase
       .from("users")
       .select("id, full_name, email, admission_number, account_status")
@@ -228,8 +232,8 @@ export default function TeacherSubjectsPage() {
     }
 
     // Combine the data
-    const studentMap = new Map(studentsData?.map(s => [s.id, s]) || [])
-    const enrollments: SubjectEnrollment[] = enrollmentsData.map(e => ({
+    const studentMap = new Map<string, Student>(studentsData?.map((s: Student) => [s.id, s]) || [])
+    const enrollments: SubjectEnrollment[] = enrollmentsData.map((e: SubjectEnrollmentRow) => ({
       ...e,
       users: studentMap.get(e.student_id) as Student
     }))
@@ -255,7 +259,7 @@ export default function TeacherSubjectsPage() {
 
     // Filter out already enrolled students
     const enrolledIds = enrolledStudents.map(e => e.student_id)
-    const available = (allStudents || []).filter(s => !enrolledIds.includes(s.id))
+    const available = (allStudents || []).filter((s: Student) => !enrolledIds.includes(s.id))
     setAvailableStudents(available)
   }
 

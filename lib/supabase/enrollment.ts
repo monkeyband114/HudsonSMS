@@ -1,4 +1,5 @@
 import { createClient } from "./server"
+import { fetchAllRows } from "./paginate"
 
 /**
  * Create an enrollment for a student in a class for a specific session
@@ -57,29 +58,52 @@ export async function getSessionEnrollments(sessionId: string) {
   return data || []
 }
 
+interface EnrollmentRow {
+  student_id: string
+  class_id: string
+}
+
 /**
- * Get enrollments from a previous session (from the old student_enrollments table)
+ * Get the enrollments of a previous session.
+ * Current enrollments live in student_enrollments_v2; the legacy
+ * student_enrollments table is only consulted for sessions that predate it.
  */
-export async function getPreviousSessionEnrollments(previousSessionId: string) {
+export async function getPreviousSessionEnrollments(previousSessionId: string): Promise<EnrollmentRow[]> {
   const supabase = await createClient()
 
-  // Query the OLD student_enrollments table where the actual data is
-  const { data, error } = await supabase
-    .from("student_enrollments")
-    .select("student_id, class_id")
-    .eq("academic_session_id", previousSessionId)
-    .eq("status", "active")
-
-  if (error) {
-    throw new Error(`Failed to fetch previous session enrollments: ${error.message}`)
+  const current = await fetchAllRows<EnrollmentRow>((from, to) =>
+    supabase
+      .from("student_enrollments_v2")
+      .select("student_id, class_id")
+      .eq("session_id", previousSessionId)
+      .order("id")
+      .range(from, to)
+  )
+  if (current.error) {
+    throw new Error(`Failed to fetch previous session enrollments: ${current.error}`)
   }
+  if (current.data.length > 0) return current.data
 
-  return data || []
+  const legacy = await fetchAllRows<EnrollmentRow>((from, to) =>
+    supabase
+      .from("student_enrollments")
+      .select("student_id, class_id")
+      .eq("academic_session_id", previousSessionId)
+      .eq("status", "active")
+      .order("id")
+      .range(from, to)
+  )
+  if (legacy.error) {
+    throw new Error(`Failed to fetch previous session enrollments: ${legacy.error}`)
+  }
+  return legacy.data
 }
 
 /**
  * Promote students from previous session to new session
- * Copies all enrollments from one session to another
+ * Copies all enrollments from one session to another (same class).
+ * Students already enrolled in the new session are left untouched, so
+ * running it twice is safe.
  */
 export async function promoteStudentsToNewSession(
   previousSessionId: string,
@@ -101,18 +125,24 @@ export async function promoteStudentsToNewSession(
     session_id: newSessionId,
   }))
 
-  const { error } = await supabase
+  // UNIQUE(student_id, session_id): skip students who already have a class this session
+  const { data: inserted, error } = await supabase
     .from("student_enrollments_v2")
-    .insert(newEnrollments, { ignoreDuplicates: false })
+    .upsert(newEnrollments, { onConflict: "student_id,session_id", ignoreDuplicates: true })
+    .select("id")
 
   if (error) {
     throw new Error(`Failed to promote students: ${error.message}`)
   }
 
+  const promotedCount = inserted?.length ?? 0
+  const skipped = newEnrollments.length - promotedCount
   return {
     success: true,
-    promotedCount: newEnrollments.length,
-    message: `Successfully promoted ${newEnrollments.length} students to new session`,
+    promotedCount,
+    message:
+      `Successfully promoted ${promotedCount} students to new session` +
+      (skipped > 0 ? ` (${skipped} were already enrolled and were left unchanged)` : ""),
   }
 }
 

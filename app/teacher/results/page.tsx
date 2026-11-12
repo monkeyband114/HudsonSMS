@@ -138,7 +138,7 @@ export default function TeacherResultsPage() {
 
     if (sessions && sessions.length > 0) {
       setAllSessions(sessions)
-      const active = sessions.find(s => s.is_active)
+      const active = sessions.find((s: Session) => s.is_active)
       if (active) {
         setCurrentSession(active)
         setSelectedSession(active)
@@ -177,7 +177,7 @@ export default function TeacherResultsPage() {
     }
 
     // Get the class details
-    const classIds = assignments.map(a => a.class_id)
+    const classIds = assignments.map((a: { class_id: string }) => a.class_id)
     const { data: classesData, error: classesError } = await supabase
       .from("classes")
       .select("id, class_name, description")
@@ -220,7 +220,7 @@ export default function TeacherResultsPage() {
     }
 
     // Get subject details
-    const subjectIds = classSubjects.map(cs => cs.subject_id)
+    const subjectIds = classSubjects.map((cs: { subject_id: string }) => cs.subject_id)
     const { data: subjectsData, error: subjectsError } = await supabase
       .from("subjects")
       .select("id, subject_name, subject_code")
@@ -302,7 +302,7 @@ export default function TeacherResultsPage() {
 
     // Populate with existing scores
     if (scoresData) {
-      scoresData.forEach(score => {
+      scoresData.forEach((score: ScoreRecord) => {
         records[score.student_id] = {
           student_id: score.student_id,
           ca1: score.ca1,
